@@ -9,17 +9,20 @@ Everything shown on the site comes from `places.json`. Each place looks like thi
 ```json
 { "name": "Restaurant name", "origin": "Ethiopia", "status": "eaten",
   "city": "Chicago", "neighborhood": "Edgewater", "address": "1234 N Example St, Chicago, IL",
-  "lat": 41.9905, "lng": -87.6603, "date": "2025-09-14", "notes": "What I ordered" }
+  "lat": 41.9905, "lng": -87.6603, "date": "2025-09-14",
+  "dishes": ["Veggie combo", "Doro wat"], "food": 4.5, "value": 5, "notes": "Anything else" }
 ```
 
 - `name`, `origin` and `status` are required. `status` is `"eaten"` or `"want"`.
 - `origin` can be a country ("Ethiopia"), a cuisine word ("Thai", "Korean") or a regional cuisine ("West African", "Levantine").
 - `lat` and `lng` put the place on the Map view. Without them it still shows on the globe.
-- `city`, `neighborhood`, `address`, `date` (YYYY-MM-DD) and `notes` are optional.
+- `dishes` is a list of what you had (or want to order, for want-to-try places).
+- `food` and `value` are 1–5 scores, halves allowed. `value` means "worth the price". They only count for places marked `"eaten"`.
+- `city`, `neighborhood`, `address`, `date` (YYYY-MM-DD), `dishes`, `food`, `value` and `notes` are all optional.
 
 Map pins are coloured by the world region of the cuisine (filled for eaten, hollow for want to try). A regional cuisine takes the colour most of its countries share; add `"group"` to a region to pick one yourself (`africa`, `mena`, `europe`, `sca`, `eastasia`, `sea`, `latam`, `na`).
 
-Add `#map` to the site link to open straight to the map.
+Add `#map` or `#list` to the site link to open straight to the map or the list.
 
 Custom regions go in the `regions` array:
 
