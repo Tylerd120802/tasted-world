@@ -18,7 +18,7 @@ Everything shown on the site comes from `places.json`. Each place looks like thi
 - `origin` can be a country ("Ethiopia"), a cuisine word ("Thai", "Korean") or a regional cuisine ("West African", "Levantine").
 - `lat` and `lng` put the place on the Map view. Without them it still shows on the globe.
 - `dishes` is a list of what you had (or want to order, for want-to-try places).
-- `food` and `value` are 1–10 scores, halves allowed (e.g. 8.5). `value` means "worth the price". They only count for places marked `"eaten"`.
+- `food` and `value` are 1–10 scores with up to one decimal (e.g. 8.5 or 9.7). `value` means "worth the price". They only count for places marked `"eaten"`.
 - `website` must start with `https://` or `http://`. It shows as a link on the place's card, popup and detail panel.
 - `city`, `neighborhood`, `address`, `date` (YYYY, YYYY-MM or YYYY-MM-DD), `dishes`, `food`, `value`, `website` and `notes` are all optional.
 

@@ -1,53 +1,20 @@
 {
   "places": [
-    {
-      "name": "AJI", "origin": "Japanese", "status": "eaten", "date": "2026",
-      "dishes": ["Omakase"], "food": 10.0, "value": 8.5,
-      "city": "Chicago", "neighborhood": "Lakeview", "address": "3809 N Broadway, Chicago, IL 60613",
-      "lat": 41.9521368, "lng": -87.6497446, "website": "https://ajiomakase.com/"
-    },
-    {
-      "name": "Momotaro", "origin": "Japanese", "status": "eaten", "date": "2025",
-      "dishes": ["Dry aged tuna", "Salmon nigiri", "Big eye tuna nigiri"], "food": 9.5, "value": 7.0,
-      "city": "Chicago", "neighborhood": "West Loop", "address": "820 W Lake St, Chicago, IL 60607",
-      "lat": 41.8859058, "lng": -87.6484698, "website": "https://www.momotarochicago.com/"
-    },
-    {
-      "name": "Dear Margaret", "origin": "French", "status": "eaten", "date": "2024",
-      "dishes": ["Custom charcuterie spread", "Morel mushrooms", "Duck breast"], "food": 10.0, "value": 10.0,
-      "city": "Chicago", "neighborhood": "Lakeview", "address": "2965 N Lincoln Ave, Chicago, IL 60657",
-      "lat": 41.9358323, "lng": -87.6629549, "website": "https://www.dearmargaretchi.com/"
-    },
-    {
-      "name": "Asador Bastian", "origin": "Spanish", "status": "eaten", "date": "2024",
-      "dishes": ["Wagyu beef", "Jamón ibérico"], "food": 7.5, "value": 4.0,
-      "city": "Chicago", "neighborhood": "River North", "address": "214 W Erie St, Chicago, IL 60654",
-      "lat": 41.8940609, "lng": -87.6349573, "website": "https://www.asadorbastian.com/"
-    },
-    {
-      "name": "Little Madrid", "origin": "Spanish", "status": "eaten", "date": "2024",
-      "dishes": ["Euro bacon", "Jamón ibérico", "Ibérico croquettes", "Sangria", "Octopus"], "food": 7.5, "value": 8.0,
-      "city": "Chicago", "neighborhood": "Andersonville", "address": "5661 N Clark St, Chicago, IL 60660",
-      "lat": 41.9850895, "lng": -87.6689429, "website": "https://littlemadridtapascafe.com/"
-    },
-    {
-      "name": "Jinsei Motto", "origin": "Japanese", "status": "eaten", "date": "2023",
-      "dishes": ["Wagyu nigiri", "Uni nigiri", "Dragon roll"], "food": 9.0, "value": 7.5,
-      "city": "Chicago", "neighborhood": "West Loop", "address": "564 W Randolph St, Chicago, IL 60661",
-      "lat": 41.8846933, "lng": -87.6423192, "website": "https://www.jinseimotto.com/"
-    },
-    {
-      "name": "Ambar", "origin": "Balkan", "status": "eaten", "date": "2026",
-      "dishes": ["Salmon", "Kebab", "Mushroom pilaf"], "food": 7.0, "value": 10.0,
-      "city": "Chicago", "neighborhood": "River North", "address": "700 N Clark St, Chicago, IL 60654",
-      "lat": 41.8949906, "lng": -87.6314620, "website": "https://ambarrestaurant.com/chicago/"
-    },
-    {
-      "name": "Noon-O-Kabab", "origin": "Iranian", "status": "eaten", "date": "2026",
-      "dishes": ["Koubideh", "Pomegranate mushrooms", "Dolmeh", "Tahdig", "Fesenjan"], "food": 9.0, "value": 8.0,
-      "city": "Chicago", "neighborhood": "Albany Park", "address": "4661 N Kedzie Ave, Chicago, IL 60625",
-      "lat": 41.9665023, "lng": -87.7080609
-    }
+    {"name": "AJI", "origin": "Japanese", "status": "eaten", "date": "2026", "dishes": ["Omakase"], "food": 10.0, "value": 8.5, "city": "Chicago", "neighborhood": "Lakeview", "address": "3809 N Broadway, Chicago, IL 60613", "lat": 41.9521368, "lng": -87.6497446, "website": "https://ajiomakase.com/"},
+    {"name": "Momotaro", "origin": "Japanese", "status": "eaten", "date": "2025", "dishes": ["Dry aged tuna", "Salmon nigiri", "Big eye tuna nigiri"], "food": 9.5, "value": 7.0, "city": "Chicago", "neighborhood": "West Loop", "address": "820 W Lake St, Chicago, IL 60607", "lat": 41.8859058, "lng": -87.6484698, "website": "https://www.momotarochicago.com/"},
+    {"name": "Dear Margaret", "origin": "French", "status": "eaten", "date": "2024", "dishes": ["Custom charcuterie spread", "Morel mushrooms", "Duck breast"], "food": 10.0, "value": 10.0, "city": "Chicago", "neighborhood": "Lakeview", "address": "2965 N Lincoln Ave, Chicago, IL 60657", "lat": 41.9358323, "lng": -87.6629549, "website": "https://www.dearmargaretchi.com/"},
+    {"name": "Asador Bastian", "origin": "Spanish", "status": "eaten", "date": "2024", "dishes": ["Wagyu beef", "Jamón ibérico"], "food": 7.5, "value": 4.0, "city": "Chicago", "neighborhood": "River North", "address": "214 W Erie St, Chicago, IL 60654", "lat": 41.8940609, "lng": -87.6349573, "website": "https://www.asadorbastian.com/"},
+    {"name": "Little Madrid", "origin": "Spanish", "status": "eaten", "date": "2024", "dishes": ["Euro bacon", "Jamón ibérico", "Ibérico croquettes", "Sangria", "Octopus"], "food": 7.5, "value": 8.0, "city": "Chicago", "neighborhood": "Andersonville", "address": "5661 N Clark St, Chicago, IL 60660", "lat": 41.9850895, "lng": -87.6689429, "website": "https://littlemadridtapascafe.com/"},
+    {"name": "Jinsei Motto", "origin": "Japanese", "status": "eaten", "date": "2023", "dishes": ["Wagyu nigiri", "Uni nigiri", "Dragon roll"], "food": 9.0, "value": 7.5, "city": "Chicago", "neighborhood": "West Loop", "address": "564 W Randolph St, Chicago, IL 60661", "lat": 41.8846933, "lng": -87.6423192, "website": "https://www.jinseimotto.com/"},
+    {"name": "Ambar", "origin": "Balkan", "status": "eaten", "date": "2026", "dishes": ["Salmon", "Kebab", "Mushroom pilaf"], "food": 7.0, "value": 10.0, "city": "Chicago", "neighborhood": "River North", "address": "700 N Clark St, Chicago, IL 60654", "lat": 41.8949906, "lng": -87.631462, "website": "https://ambarrestaurant.com/chicago/"},
+    {"name": "Noon-O-Kabab", "origin": "Iranian", "status": "eaten", "date": "2026", "dishes": ["Koubideh", "Pomegranate mushrooms", "Dolmeh", "Tahdig", "Fesenjan"], "food": 9.0, "value": 8.0, "city": "Chicago", "neighborhood": "Albany Park", "address": "4661 N Kedzie Ave, Chicago, IL 60625", "lat": 41.9665023, "lng": -87.7080609},
+    {"name": "Chez Joël", "origin": "French", "status": "eaten", "date": "2023", "dishes": ["Duck à l'orange", "Duck confit", "Escargot"], "food": 9.0, "value": 8.5, "city": "Chicago", "neighborhood": "Little Italy", "address": "1119 W Taylor St, Chicago, IL 60607", "lat": 41.8692722, "lng": -87.6550682, "website": "https://www.chezjoelbistro.com/"},
+    {"name": "Jiang Niu BBQ House", "origin": "South Korean", "status": "eaten", "date": "2026", "dishes": ["Black pepper beef", "Squid", "Pork belly", "Soju"], "food": 8.0, "value": 9.5, "city": "Chicago", "neighborhood": "Chinatown", "address": "2300 S Archer Ave, Chicago, IL 60616", "lat": 41.8511537, "lng": -87.6388096, "website": "https://www.jiangniubbq.com/"},
+    {"name": "Happy Cattle BBQ", "origin": "Northern Chinese", "status": "eaten", "date": "2026", "dishes": ["Kobe", "Wagyu", "Duck", "Baby cuttlefish"], "food": 8.0, "value": 10.0, "city": "Chicago", "neighborhood": "Chinatown", "address": "2023 S Jefferson St, Unit M, Chicago, IL 60616", "lat": 41.8552356, "lng": -87.6418929, "website": "https://happycattlebbq.com/"},
+    {"name": "Birrieria Zaragoza", "origin": "Mexican", "status": "eaten", "date": "2026", "dishes": ["Quesabirria"], "food": 9.7, "value": 6.5, "city": "Chicago", "neighborhood": "Uptown", "address": "4800 N Broadway, Chicago, IL 60640", "lat": 41.9691333, "lng": -87.6598933, "website": "https://birrieriazaragoza.com/"},
+    {"name": "HaiSous", "origin": "Vietnamese", "status": "eaten", "date": "2025", "food": 8.5, "value": 6.0, "city": "Chicago", "neighborhood": "Pilsen", "address": "1800 S Carpenter St, Chicago, IL 60608", "lat": 41.8578765, "lng": -87.653521, "website": "https://www.haisous.com/"},
+    {"name": "Bazaar Meat", "origin": "Spanish", "status": "eaten", "date": "2023", "dishes": ["Hanger steak", "Mashed potatoes", "Jamón ibérico"], "food": 9.0, "value": 4.5, "city": "Chicago", "neighborhood": "The Loop", "address": "120 N Wacker Dr, Chicago, IL 60606", "lat": 41.8836, "lng": -87.6372, "website": "https://www.thebazaar.com/location/bazaar-meat-chicago/"},
+    {"name": "Rica Arepa", "origin": "Venezuelan", "status": "eaten", "date": "2025", "dishes": ["Arepas"], "food": 8.3, "value": 9.0, "city": "Chicago", "neighborhood": "Hermosa", "address": "4253 W Armitage Ave, Chicago, IL 60639", "lat": 41.9169376, "lng": -87.7335991, "website": "https://www.ricaarepachicago.com/"}
   ],
   "regions": []
 }
