@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tasted World</title>
+<meta name="description" content="A spinnable globe of the restaurants I've eaten at, mapped by where the food comes from.">
+<meta property="og:title" content="Tasted World">
+<meta property="og:description" content="A spinnable globe of the restaurants I've eaten at, mapped by where the food comes from.">
+<meta name="theme-color" content="#edf1f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23cadde4' stroke='%2315232a' stroke-width='2'/%3E%3Cpath d='M9 11c3-2 6 1 8 0s3-3 6-1c1 3-2 5-1 8s-1 6-4 6c-1-3-4-3-5-6s-5-3-4-7z' fill='%23e2560f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one-screen atlas. The globe owns the left field; a passport-style panel on the right reads out the picked country. Stacks on phones. */
+:root {
+  --bg: #edf1f2;
+  --surface: #ffffff;
+  --surface-2: #f5f8f8;
+  --ink: #15232a;
+  --muted: #5a6b72;
+  --line: #d2dcdf;
+  --ocean: #cadde4;
+  --ocean-rim: #a9c2cb;
+  --grat: rgba(21, 35, 42, .07);
+  --land: #e9ede8;
+  --land-line: #b3c2c5;
+  --eaten: #e2560f;
+  --eaten-soft: #f4b18a;
+  --want: #17786f;
+  --want-soft: #b8dcd6;
+  --focus: #1b5fd1;
+  --danger: #b42318;
+  --shadow: 0 1px 2px rgba(21,35,42,.06), 0 8px 24px rgba(21,35,42,.07);
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1518; --surface: #162126; --surface-2: #1b282e; --ink: #e5eef0; --muted: #8fa2a9; --line: #2a3a41;
+    --ocean: #11303b; --ocean-rim: #24505f; --grat: rgba(229, 238, 240, .06); --land: #2b3b41; --land-line: #4a5f66;
+    --eaten: #ff7a35; --eaten-soft: #93502e; --want: #3fbcad; --want-soft: #1f5550; --focus: #7aa7ff; --danger: #ff8a7a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1518; --surface: #162126; --surface-2: #1b282e; --ink: #e5eef0; --muted: #8fa2a9; --line: #2a3a41;
+  --ocean: #11303b; --ocean-rim: #24505f; --grat: rgba(229, 238, 240, .06); --land: #2b3b41; --land-line: #4a5f66;
+  --eaten: #ff7a35; --eaten-soft: #93502e; --want: #3fbcad; --want-soft: #1f5550; --focus: #7aa7ff; --danger: #ff8a7a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+*, *::before, *::after { box-sizing: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 410px); grid-template-rows: auto minmax(0, 1fr); gap: 0 20px; padding-block: 14px 16px; }
+
+/* Header */
+.top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding-bottom: 12px; }
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.brand h1 { font-family: var(--f-display); font-weight: 700; font-size: 1.65rem; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
+.tally { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; gap: 14px; flex-wrap: wrap; }
+.tally b { color: var(--ink); font-weight: 500; }
+.tally .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.find { margin-left: auto; position: relative; min-width: 0; flex: 0 1 300px; }
+.find input[type=search] { width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.find svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: var(--muted); fill: none; stroke-width: 2; pointer-events: none; }
+
+/* Globe */
+.stage { position: relative; min-height: 0; min-width: 0; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 45%, var(--surface-2), var(--bg) 70%); }
+#globeWrap { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+#globeWrap.grabbing { cursor: grabbing; }
+#globe { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.ocean { fill: var(--ocean); }
+.rim { fill: none; stroke: var(--ocean-rim); stroke-width: 1.2; }
+.grat { fill: none; stroke: var(--grat); stroke-width: .7; }
+.land { fill: var(--land); stroke: var(--land-line); stroke-width: .5; cursor: pointer; transition: fill .25s, opacity .25s; }
+.land.s-eaten { fill: var(--eaten); stroke: color-mix(in srgb, var(--eaten) 60%, var(--ink)); }
+.land.s-eaten-region { fill: var(--eaten-soft); }
+.land.s-want { fill: var(--want-soft); stroke: var(--want); }
+.land:hover { stroke: var(--ink); stroke-width: 1; }
+.land.dim { opacity: .28; }
+.land.member { stroke: var(--ink); stroke-width: 1.1; }
+.land.sel { stroke: var(--ink); stroke-width: 2.2; }
+.micro.land { stroke-width: 1; }
+.micro.land.sel { stroke-width: 2.4; }
+.land.antarctic { cursor: default; }
+
+.legend { position: absolute; left: 14px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 82%, transparent); padding: 6px 10px; border-radius: 10px; backdrop-filter: blur(6px); pointer-events: none; }
+.sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--land-line); }
+.sw.eaten { background: var(--eaten); border-color: transparent; }
+.sw.eaten-region { background: var(--eaten-soft); border-color: transparent; }
+.sw.want { background: var(--want-soft); border-color: var(--want); }
+.sw.none { background: var(--land); }
+.zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.zoom button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 1.05rem; line-height: 1; box-shadow: var(--shadow); display: grid; place-items: center; }
+.zoom button:hover { background: var(--surface-2); }
+.zoom svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+.hint-bar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--ink); color: var(--bg); font-size: .82rem; padding: 6px 12px; border-radius: 999px; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: .78rem; padding: 3px 8px; border-radius: 6px; transform: translate(-50%, calc(-100% - 10px)); white-space: nowrap; }
+
+/* Panel */
+.panel { min-height: 0; min-width: 0; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 18px; }
+.panel h2 { font-family: var(--f-display); font-weight: 700; font-size: 1.6rem; letter-spacing: -.015em; line-height: 1.1; margin: 0; text-wrap: balance; }
+.panel h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin: 0 0 8px; }
+.panel p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.mono { font-family: var(--f-mono); font-size: .76rem; letter-spacing: .02em; }
+.back { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: var(--muted); cursor: pointer; font-size: .85rem; display: inline-flex; gap: 6px; align-items: center; }
+.back:hover { color: var(--ink); }
+.headrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.headrow > div { min-width: 0; }
+
+.stamp { flex: none; font-family: var(--f-mono); font-size: .7rem; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; text-align: center; padding: 6px 10px; border: 2px solid currentColor; border-radius: 6px; transform: rotate(-4deg); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px currentColor; line-height: 1.3; }
+.stamp small { display: block; font-size: .62rem; letter-spacing: .08em; opacity: .85; }
+.stamp.eaten { color: var(--eaten); }
+.stamp.eaten-region { color: color-mix(in srgb, var(--eaten) 75%, var(--muted)); }
+.stamp.want { color: var(--want); }
+.stamp.none { color: var(--muted); }
+
+.list { display: flex; flex-direction: column; gap: 10px; }
+.place { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; background: var(--surface); }
+.place.eaten { border-left: 4px solid var(--eaten); }
+.place.want { border-left: 4px solid var(--want); }
+.place .nm { font-weight: 600; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.place .meta { font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.place .notes { font-size: .88rem; }
+.place .acts { display: flex; gap: 6px; margin-top: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: .76rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); white-space: nowrap; }
+button.chip { cursor: pointer; }
+button.chip:hover { border-color: var(--ink); }
+.chip.ex { background: transparent; border-style: dashed; color: var(--muted); }
+.chip .n { font-family: var(--f-mono); color: var(--muted); font-size: .7rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rowlink { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 0; cursor: pointer; }
+.rowlink:hover .t { text-decoration: underline; }
+.rowlink .t { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.rowlink .o { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; font-size: .9rem; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { opacity: .9; }
+.btn.small { padding: 4px 10px; font-size: .8rem; border-radius: 8px; }
+.btn.ghost { border-color: transparent; background: none; color: var(--muted); }
+.btn.ghost:hover { color: var(--ink); background: var(--surface-2); }
+.btn.danger { color: var(--danger); }
+.btn.confirm { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.nodata { border: 1px dashed var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.nodata strong { font-family: var(--f-display); font-size: 1.15rem; }
+.note { font-size: .84rem; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; color: var(--muted); }
+
+form { display: flex; flex-direction: column; gap: 14px; }
+label, .field { display: flex; flex-direction: column; gap: 5px; font-size: .84rem; font-weight: 500; }
+input[type=text], input[type=search], input[type=date], textarea { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); font-weight: 400; font-size: .95rem; }
+textarea { min-height: 76px; resize: vertical; }
+.hint { font-weight: 400; font-size: .8rem; color: var(--muted); }
+.hint.ok { color: var(--want); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; background: var(--surface-2); align-self: flex-start; }
+.seg label { flex-direction: row; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 500; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--surface); box-shadow: var(--shadow); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--focus); }
+
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 10px; font-size: .88rem; box-shadow: var(--shadow); z-index: 20; max-width: calc(100% - 32px); }
+
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  .app { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 14px; }
+  .top { padding-bottom: 0; }
+  .find { flex: 1 1 100%; margin-left: 0; }
+  .stage { height: min(92vw, 520px); }
+  .panel { overflow: visible; }
+  .legend { right: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .land { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Tasted World</h1>
+      <div class="tally" id="tally" aria-live="polite"></div>
+    </div>
+    <form class="find" id="findForm" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <input type="search" id="findInput" list="originList" placeholder="Find a country or regional cuisine" aria-label="Find a country or regional cuisine" autocomplete="off">
+    </form>
+  </header>
+
+  <section class="stage" aria-label="Globe">
+    <div id="globeWrap">
+      <svg id="globe" role="img" aria-label="Spinnable globe. Drag to spin, click a country to see its status."></svg>
+    </div>
+    <div class="hint-bar" id="hintBar" hidden></div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw eaten"></i>Eaten</span>
+      <span><i class="sw eaten-region"></i>Eaten via a regional cuisine</span>
+      <span><i class="sw want"></i>Want to try</span>
+      <span><i class="sw none"></i>No data</span>
+    </div>
+    <div class="zoom">
+      <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+      <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+      <button type="button" id="zoomReset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"></path><path d="M4 4v4h4"></path></svg></button>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<datalist id="originList"></datalist>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+(() => {
+"use strict";
+
+/* ---------- Reference data ---------- */
+const NAME_FIX = {
+  "Bosnia and Herz.": "Bosnia and Herzegovina", "Central African Rep.": "Central African Republic",
+  "Dem. Rep. Congo": "DR Congo", "Congo": "Republic of the Congo", "Dominican Rep.": "Dominican Republic",
+  "Eq. Guinea": "Equatorial Guinea", "Falkland Is.": "Falkland Islands", "Fr. S. Antarctic Lands": "French Southern Lands",
+  "Macedonia": "North Macedonia", "N. Cyprus": "Northern Cyprus", "S. Sudan": "South Sudan", "Solomon Is.": "Solomon Islands",
+  "W. Sahara": "Western Sahara", "eSwatini": "Eswatini", "United States of America": "United States"
+};
+// Places too small to draw at this map scale; shown as dots.
+const MICRO = [
+  ["Singapore", "702", 103.82, 1.35], ["Hong Kong", "344", 114.17, 22.32], ["Macau", "446", 113.55, 22.17],
+  ["Malta", "470", 14.45, 35.9], ["Bahrain", "048", 50.56, 26.07], ["Mauritius", "480", 57.55, -20.25],
+  ["Cape Verde", "132", -23.6, 15.1], ["Barbados", "052", -59.55, 13.17], ["Grenada", "308", -61.68, 12.12],
+  ["Saint Lucia", "662", -60.98, 13.9], ["Samoa", "882", -172.1, -13.76], ["Tonga", "776", -175.2, -21.18],
+  ["Maldives", "462", 73.5, 3.2], ["Seychelles", "690", 55.45, -4.68]
+];
+const ALIASES = {
+  "usa": "United States", "us": "United States", "america": "United States", "united states of america": "United States",
+  "uk": "United Kingdom", "britain": "United Kingdom", "great britain": "United Kingdom", "england": "United Kingdom",
+  "scotland": "United Kingdom", "wales": "United Kingdom", "korea": "South Korea", "persia": "Iran",
+  "ivory coast": "Côte d'Ivoire", "cote d ivoire": "Côte d'Ivoire", "burma": "Myanmar", "czech republic": "Czechia",
+  "holland": "Netherlands", "swaziland": "Eswatini", "east timor": "Timor-Leste", "drc": "DR Congo",
+  "democratic republic of the congo": "DR Congo", "congo": "Republic of the Congo", "uae": "United Arab Emirates",
+  "emirates": "United Arab Emirates", "macedonia": "North Macedonia", "cabo verde": "Cape Verde", "hawaii": "United States",
+  "bosnia": "Bosnia and Herzegovina", "trinidad": "Trinidad and Tobago", "car": "Central African Republic"
+};
+// Cuisine adjectives people actually type.
+const ADJ = ("thai=Thailand|vietnamese=Vietnam|chinese=China|cantonese=China|sichuan=China|szechuan=China|hunan=China|shanghainese=China|"
+ + "dim sum=China|japanese=Japan|korean=South Korea|north korean=North Korea|indian=India|pakistani=Pakistan|bangladeshi=Bangladesh|"
+ + "nepali=Nepal|nepalese=Nepal|sri lankan=Sri Lanka|burmese=Myanmar|filipino=Philippines|indonesian=Indonesia|malaysian=Malaysia|"
+ + "singaporean=Singapore|cambodian=Cambodia|khmer=Cambodia|laotian=Laos|lao=Laos|taiwanese=Taiwan|mongolian=Mongolia|"
+ + "afghan=Afghanistan|persian=Iran|iranian=Iran|iraqi=Iraq|turkish=Turkey|lebanese=Lebanon|syrian=Syria|israeli=Israel|"
+ + "palestinian=Palestine|jordanian=Jordan|yemeni=Yemen|yemenite=Yemen|saudi=Saudi Arabia|emirati=United Arab Emirates|"
+ + "egyptian=Egypt|moroccan=Morocco|algerian=Algeria|tunisian=Tunisia|libyan=Libya|ethiopian=Ethiopia|eritrean=Eritrea|"
+ + "somali=Somalia|kenyan=Kenya|nigerian=Nigeria|ghanaian=Ghana|senegalese=Senegal|ivorian=Côte d'Ivoire|cameroonian=Cameroon|"
+ + "south african=South Africa|tanzanian=Tanzania|ugandan=Uganda|congolese=DR Congo|malagasy=Madagascar|sudanese=Sudan|"
+ + "mexican=Mexico|guatemalan=Guatemala|salvadoran=El Salvador|salvadorian=El Salvador|honduran=Honduras|nicaraguan=Nicaragua|"
+ + "costa rican=Costa Rica|panamanian=Panama|cuban=Cuba|jamaican=Jamaica|haitian=Haiti|dominican=Dominican Republic|"
+ + "puerto rican=Puerto Rico|trinidadian=Trinidad and Tobago|colombian=Colombia|venezuelan=Venezuela|peruvian=Peru|"
+ + "ecuadorian=Ecuador|bolivian=Bolivia|chilean=Chile|argentine=Argentina|argentinian=Argentina|brazilian=Brazil|"
+ + "uruguayan=Uruguay|paraguayan=Paraguay|american=United States|cajun=United States|tex mex=United States|soul=United States|"
+ + "canadian=Canada|british=United Kingdom|english=United Kingdom|scottish=United Kingdom|welsh=United Kingdom|irish=Ireland|"
+ + "french=France|italian=Italy|spanish=Spain|basque=Spain|catalan=Spain|portuguese=Portugal|german=Germany|austrian=Austria|"
+ + "swiss=Switzerland|belgian=Belgium|dutch=Netherlands|danish=Denmark|swedish=Sweden|norwegian=Norway|finnish=Finland|"
+ + "icelandic=Iceland|polish=Poland|ukrainian=Ukraine|russian=Russia|czech=Czechia|slovak=Slovakia|hungarian=Hungary|"
+ + "romanian=Romania|moldovan=Moldova|bulgarian=Bulgaria|serbian=Serbia|croatian=Croatia|bosnian=Bosnia and Herzegovina|"
+ + "albanian=Albania|greek=Greece|cypriot=Cyprus|georgian=Georgia|armenian=Armenia|azerbaijani=Azerbaijan|uzbek=Uzbekistan|"
+ + "kazakh=Kazakhstan|kyrgyz=Kyrgyzstan|tajik=Tajikistan|turkmen=Turkmenistan|australian=Australia|kiwi=New Zealand|"
+ + "fijian=Fiji|hawaiian=United States|maltese=Malta|mauritian=Mauritius|cape verdean=Cape Verde|barbadian=Barbados|"
+ + "bajan=Barbados|samoan=Samoa|tongan=Tonga|maldivian=Maldives|macanese=Macau|hong kong=Hong Kong|guyanese=Guyana|"
+ + "surinamese=Suriname|belizean=Belize|bhutanese=Bhutan|tibetan=China|uyghur=China|hmong=Laos|liberian=Liberia|"
+ + "sierra leonean=Sierra Leone|malian=Mali|gambian=Gambia|beninese=Benin|togolese=Togo|burkinabe=Burkina Faso|"
+ + "zimbabwean=Zimbabwe|zambian=Zambia|mozambican=Mozambique|angolan=Angola|namibian=Namibia|rwandan=Rwanda|"
+ + "djiboutian=Djibouti|mauritanian=Mauritania|nigerien=Niger|chadian=Chad|omani=Oman|qatari=Qatar|kuwaiti=Kuwait|"
+ + "bahraini=Bahrain|lithuanian=Lithuania|latvian=Latvia|estonian=Estonia|belarusian=Belarus|slovenian=Slovenia|"
+ + "montenegrin=Montenegro|macedonian=North Macedonia|kosovar=Kosovo|luxembourgish=Luxembourg|jewish=Israel")
+ .split("|").map(s => s.split("="));
+
+const BUILTIN_REGIONS = [
+  { slug: "west-african", name: "West African", aliases: ["West Africa"], countries: ["Nigeria","Ghana","Senegal","Côte d'Ivoire","Mali","Guinea","Sierra Leone","Liberia","Burkina Faso","Niger","Togo","Benin","Gambia","Guinea-Bissau","Mauritania","Cape Verde"] },
+  { slug: "east-african", name: "East African", aliases: ["East Africa","Horn of Africa"], countries: ["Ethiopia","Eritrea","Somalia","Somaliland","Djibouti","Kenya","Tanzania","Uganda","Rwanda","Burundi","South Sudan"] },
+  { slug: "north-african", name: "North African", aliases: ["North Africa","Maghrebi","Maghreb"], countries: ["Morocco","Algeria","Tunisia","Libya","Western Sahara"] },
+  { slug: "southern-african", name: "Southern African", aliases: ["Southern Africa"], countries: ["South Africa","Namibia","Botswana","Zimbabwe","Zambia","Mozambique","Lesotho","Eswatini","Malawi"] },
+  { slug: "levantine", name: "Levantine", aliases: ["Levant"], countries: ["Lebanon","Syria","Jordan","Palestine","Israel"] },
+  { slug: "middle-eastern", name: "Middle Eastern", aliases: ["Middle East","Mideast"], countries: ["Lebanon","Syria","Jordan","Palestine","Israel","Iraq","Iran","Turkey","Saudi Arabia","Yemen","Oman","United Arab Emirates","Kuwait","Qatar","Bahrain","Egypt"] },
+  { slug: "gulf", name: "Gulf (Khaleeji)", aliases: ["Khaleeji","Gulf","Arabian Gulf"], countries: ["Saudi Arabia","Kuwait","Qatar","United Arab Emirates","Oman","Bahrain"] },
+  { slug: "mediterranean", name: "Mediterranean", aliases: ["Med"], countries: ["Greece","Turkey","Lebanon","Cyprus","Italy","Spain","Syria","Israel","Morocco","Malta"] },
+  { slug: "caribbean", name: "Caribbean", aliases: ["West Indian"], countries: ["Cuba","Jamaica","Haiti","Dominican Republic","Puerto Rico","Trinidad and Tobago","Bahamas","Barbados","Grenada","Saint Lucia"] },
+  { slug: "latin-american", name: "Latin American", aliases: ["Latin America","Latino","Latin"], countries: ["Mexico","Guatemala","Belize","Honduras","El Salvador","Nicaragua","Costa Rica","Panama","Colombia","Venezuela","Ecuador","Peru","Bolivia","Chile","Argentina","Uruguay","Paraguay","Brazil","Cuba","Dominican Republic","Puerto Rico"] },
+  { slug: "central-american", name: "Central American", aliases: ["Central America"], countries: ["Guatemala","Belize","Honduras","El Salvador","Nicaragua","Costa Rica","Panama"] },
+  { slug: "andean", name: "Andean", aliases: ["Andes"], countries: ["Peru","Bolivia","Ecuador"] },
+  { slug: "southeast-asian", name: "Southeast Asian", aliases: ["Southeast Asia","SE Asian"], countries: ["Thailand","Vietnam","Laos","Cambodia","Myanmar","Malaysia","Indonesia","Philippines","Singapore","Brunei","Timor-Leste"] },
+  { slug: "south-asian", name: "South Asian", aliases: ["South Asia","Indian subcontinent","Desi"], countries: ["India","Pakistan","Bangladesh","Sri Lanka","Nepal","Bhutan","Maldives"] },
+  { slug: "east-asian", name: "East Asian", aliases: ["East Asia"], countries: ["China","Japan","South Korea","North Korea","Taiwan","Mongolia","Hong Kong","Macau"] },
+  { slug: "central-asian", name: "Central Asian", aliases: ["Central Asia","Silk Road"], countries: ["Kazakhstan","Uzbekistan","Kyrgyzstan","Tajikistan","Turkmenistan","Afghanistan"] },
+  { slug: "caucasus", name: "Caucasus", aliases: ["Caucasian","South Caucasus"], countries: ["Georgia","Armenia","Azerbaijan"] },
+  { slug: "balkan", name: "Balkan", aliases: ["Balkans"], countries: ["Serbia","Croatia","Bosnia and Herzegovina","Montenegro","North Macedonia","Albania","Kosovo","Slovenia","Bulgaria"] },
+  { slug: "eastern-european", name: "Eastern European", aliases: ["Eastern Europe"], countries: ["Poland","Ukraine","Russia","Belarus","Czechia","Slovakia","Hungary","Romania","Moldova","Lithuania","Latvia","Estonia"] },
+  { slug: "nordic", name: "Nordic", aliases: ["Scandinavian","Scandinavia"], countries: ["Norway","Sweden","Denmark","Finland","Iceland"] },
+  { slug: "pacific-islander", name: "Pacific Islander", aliases: ["Polynesian","Pacific Islands","Melanesian"], countries: ["Fiji","Samoa","Tonga","Vanuatu","Solomon Islands","Papua New Guinea","New Caledonia"] }
+];
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^a-z0-9]+/g, " ").replace(/\b(food|foods|cuisine|restaurant|style|cooking|kitchen)\b/g, " ").replace(/\s+/g, " ").trim();
+const slugify = s => norm(s).replace(/ /g, "-").slice(0, 60) || "region";
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmtDate = d => {
+  if (!d) return "";
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(d);
+  if (!m) return d;
+  return new Date(+m[1], +m[2] - 1, +(m[3] || 1)).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+};
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+/* ---------- State ---------- */
+const S = {
+  countries: [], byKey: new Map(),
+  places: [], regionDocs: [], regions: [], regionBySlug: new Map(),
+  index: new Map(),
+  info: new Map(), regionPlaces: new Map(), unplaced: [],
+  sel: null,           // {type:"country"|"region", key}
+  view: "detail",      // "detail" | "placeForm" | "regionForm"
+  editingPlace: null, prefillOrigin: "",
+  draft: null,         // region being edited: {slug, name, aliases, countries:Set, builtin, isNew}
+  mode: "loading", canWrite: false, loaded: false, note: ""
+};
+
+/* ---------- Store: places.json on the public site; claude.ai db when opened as an artifact ---------- */
+const Store = {
+  db: null,
+  async savePlace(p) { const { id, ...body } = p; const ref = id ? this.db.doc("places/" + id) : this.db.collection("places").doc(); await ref.set(body); },
+  async deletePlace(id) { return this.db.doc("places/" + id).delete(); },
+  async saveRegion(r) { const { id, ...body } = r; return this.db.doc("regions/" + id).set(body); },
+  async deleteRegion(id) { return this.db.doc("regions/" + id).delete(); }
+};
+
+async function loadStatic() {
+  S.mode = "static"; S.canWrite = false;
+  try {
+    const res = await fetch("places.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const places = Array.isArray(data) ? data : (data.places || []);
+    S.places = places.filter(p => p && p.name && p.origin).map((p, i) => ({ ...p, id: String(p.id || "p" + i), status: p.status === "want" ? "want" : "eaten" }));
+    S.regionDocs = (data.regions || []).filter(r => r && r.id);
+  } catch (e) {
+    S.note = "The list of places couldn't load. Reload the page to try again.";
+  }
+  S.loaded = true; refresh();
+}
+
+async function initStore() {
+  const host = window.claude && typeof window.claude.use === "function";
+  if (!host) return loadStatic();
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) {}
+  if (!db) { S.mode = "offline"; S.loaded = true; S.note = "Your places can't load in this view. Open the page while signed in to claude.ai."; refresh(); return; }
+  Store.db = db; S.mode = "db";
+  try { S.canWrite = (await user?.canEdit()) ?? false; } catch (e) { S.canWrite = false; }
+  let got = { places: false, regions: false };
+  const timer = setTimeout(() => { if (!S.loaded) { S.note = "Still waiting for your places to load. They'll appear here when the connection catches up."; refresh(); } }, 10000);
+  const done = (k, snap) => {
+    if (!snap.metadata.fromCache) got[k] = true;
+    if (got.places && got.regions) { S.loaded = true; S.note = ""; clearTimeout(timer); }
+  };
+  db.collection("places").onSnapshot(snap => {
+    S.places = snap.docs.map(d => ({ id: d.id, ...d.data() })); done("places", snap); refresh();
+  }, err => { clearTimeout(timer); S.loaded = true; S.note = "Places stopped updating (" + err.code + "). Reload the page to reconnect."; refresh(); });
+  db.collection("regions").onSnapshot(snap => {
+    S.regionDocs = snap.docs.map(d => ({ id: d.id, ...d.data() })); done("regions", snap); refresh();
+  }, () => { got.regions = true; });
+}
+
+/* ---------- Derivation ---------- */
+function buildRegions() {
+  const docs = new Map(S.regionDocs.map(d => [d.id, d]));
+  const out = [];
+  for (const b of BUILTIN_REGIONS) {
+    const o = docs.get(b.slug);
+    out.push(o ? { slug: b.slug, name: o.name || b.name, aliases: o.aliases || [], countries: o.countries || [], builtin: true, edited: true }
+               : { ...b, builtin: true, edited: false });
+    docs.delete(b.slug);
+  }
+  for (const [id, d] of docs) out.push({ slug: id, name: d.name || id, aliases: d.aliases || [], countries: d.countries || [], builtin: false });
+  out.sort((a, b) => a.name.localeCompare(b.name));
+  S.regions = out; S.regionBySlug = new Map(out.map(r => [r.slug, r]));
+}
+
+function buildIndex() {
+  const idx = new Map();
+  const put = (k, v) => { k = norm(k); if (k && !idx.has(k)) idx.set(k, v); };
+  // Country names first, then regions (so a region called "Hawaiian" beats the adjective), then aliases and adjectives.
+  for (const c of S.countries) put(c.key, { kind: "country", key: c.key });
+  for (const r of S.regions) { put(r.name, { kind: "region", key: r.slug }); r.aliases.forEach(a => put(a, { kind: "region", key: r.slug })); put(r.slug.replace(/-/g, " "), { kind: "region", key: r.slug }); }
+  for (const [a, k] of Object.entries(ALIASES)) if (S.byKey.has(k)) put(a, { kind: "country", key: k });
+  for (const [a, k] of ADJ) if (S.byKey.has(k)) put(a, { kind: "country", key: k });
+  S.index = idx;
+  const dl = $("#originList");
+  dl.innerHTML = S.countries.filter(c => !c.antarctic).map(c => `<option value="${esc(c.key)}"></option>`).join("")
+    + S.regions.map(r => `<option value="${esc(r.name)}">Regional cuisine</option>`).join("");
+}
+const resolve = s => S.index.get(norm(s)) || null;
+
+function derive() {
+  const info = new Map(S.countries.map(c => [c.key, { direct: [], via: [], status: "none" }]));
+  const rp = new Map(S.regions.map(r => [r.slug, []]));
+  const unplaced = [];
+  for (const p of S.places) {
+    const r = resolve(p.origin);
+    if (!r) { unplaced.push(p); continue; }
+    if (r.kind === "country") info.get(r.key)?.direct.push(p);
+    else {
+      const reg = S.regionBySlug.get(r.key); rp.get(r.key).push(p);
+      for (const c of reg.countries) info.get(c)?.via.push({ p, reg });
+    }
+  }
+  for (const v of info.values()) {
+    if (v.direct.some(p => p.status === "eaten")) v.status = "eaten";
+    else if (v.via.some(x => x.p.status === "eaten")) v.status = "eaten-region";
+    else if (v.direct.length || v.via.length) v.status = "want";
+  }
+  S.info = info; S.regionPlaces = rp; S.unplaced = unplaced;
+}
+
+function refresh() {
+  if (!S.countries.length) { renderPanel(); return; }
+  buildRegions(); buildIndex(); derive(); renderTally(); styleGlobe(); renderPanel();
+}
+
+/* ---------- Globe ---------- */
+const wrap = $("#globeWrap");
+const svg = d3.select("#globe");
+const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
+const geoPath = d3.geoPath(projection);
+const graticule = d3.geoGraticule10();
+const gOcean = svg.append("path").attr("class", "ocean");
+const gGrat = svg.append("path").attr("class", "grat");
+const gLand = svg.append("g");
+const gMicro = svg.append("g");
+const gRim = svg.append("path").attr("class", "rim");
+let landSel = null, microSel = null;
+let rot = [-15, -22, 0], zoom = 1, W = 600, H = 600;
+let vel = [0, 0], autoSpin = !reduced, flight = null;
+
+function draw() {
+  projection.translate([W / 2, H / 2]).scale(Math.min(W, H) / 2 * 0.9 * zoom).rotate(rot);
+  const sphere = geoPath({ type: "Sphere" });
+  gOcean.attr("d", sphere); gRim.attr("d", sphere); gGrat.attr("d", geoPath(graticule));
+  if (landSel) landSel.attr("d", d => geoPath(d.feature));
+  if (microSel) {
+    const center = [-rot[0], -rot[1]], r = 3.2 + Math.min(zoom, 4) * 0.9;
+    microSel.each(function (d) {
+      const vis = d3.geoDistance(d.lonlat, center) < Math.PI / 2 - 0.02;
+      const pt = projection(d.lonlat);
+      this.setAttribute("visibility", vis ? "visible" : "hidden");
+      if (pt) { this.setAttribute("cx", pt[0]); this.setAttribute("cy", pt[1]); this.setAttribute("r", r); }
+    });
+  }
+}
+function resize() {
+  const r = wrap.getBoundingClientRect();
+  W = Math.max(200, r.width); H = Math.max(200, r.height);
+  svg.attr("viewBox", `0 0 ${W} ${H}`);
+  draw();
+}
+new ResizeObserver(resize).observe(wrap);
+
+function tick(now) {
+  let changed = false;
+  if (flight) {
+    const t = clamp((now - flight.t0) / flight.dur, 0, 1), e = d3.easeCubicInOut(t);
+    rot = [flight.from[0] + (flight.to[0] - flight.from[0]) * e, flight.from[1] + (flight.to[1] - flight.from[1]) * e, 0];
+    if (flight.zTo) zoom = flight.zFrom + (flight.zTo - flight.zFrom) * e;
+    if (t >= 1) flight = null; changed = true;
+  } else if (Math.abs(vel[0]) + Math.abs(vel[1]) > 0.02) {
+    rot[0] += vel[0]; rot[1] = clamp(rot[1] + vel[1], -85, 85); vel = [vel[0] * 0.93, vel[1] * 0.93]; changed = true;
+  } else if (autoSpin && !document.hidden) { rot[0] += 0.06; changed = true; }
+  if (changed) draw();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function stopMotion() { autoSpin = false; vel = [0, 0]; flight = null; }
+function flyTo(lonlat, z) {
+  stopMotion();
+  const from = rot.slice();
+  const to = [-lonlat[0], clamp(-lonlat[1], -70, 70), 0];
+  to[0] = from[0] + (((to[0] - from[0]) % 360) + 540) % 360 - 180;
+  if (reduced) { rot = to; if (z) zoom = z; draw(); return; }
+  flight = { from, to, t0: performance.now(), dur: 850, zFrom: zoom, zTo: z || 0 };
+}
+
+svg.call(d3.drag().clickDistance(5)
+  .on("start", () => { stopMotion(); wrap.classList.add("grabbing"); hideTip(); })
+  .on("drag", e => {
+    const k = 57 / projection.scale();
+    rot[0] += e.dx * k; rot[1] = clamp(rot[1] - e.dy * k, -85, 85);
+    vel = [e.dx * k, -e.dy * k]; draw();
+  })
+  .on("end", () => { wrap.classList.remove("grabbing"); if (reduced) vel = [0, 0]; }));
+wrap.addEventListener("wheel", e => { e.preventDefault(); stopMotion(); zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0015), 0.8, 8); draw(); }, { passive: false });
+$("#zoomIn").onclick = () => { stopMotion(); zoom = clamp(zoom * 1.4, 0.8, 8); draw(); };
+$("#zoomOut").onclick = () => { stopMotion(); zoom = clamp(zoom / 1.4, 0.8, 8); draw(); };
+$("#zoomReset").onclick = () => { stopMotion(); flight = { from: rot.slice(), to: [rot[0], -22, 0], t0: performance.now(), dur: reduced ? 1 : 600, zFrom: zoom, zTo: 1 }; };
+
+const tip = $("#tip");
+function showTip(e, text) {
+  if (e.pointerType === "touch") return;
+  const r = wrap.getBoundingClientRect();
+  tip.textContent = text; tip.hidden = false;
+  tip.style.left = (e.clientX - r.left) + "px"; tip.style.top = (e.clientY - r.top) + "px";
+}
+function hideTip() { tip.hidden = true; }
+const statusWord = { "eaten": "eaten", "eaten-region": "eaten via region", "want": "want to try", "none": "no data" };
+
+function onGlobePick(key) {
+  const c = S.byKey.get(key);
+  if (!c || c.antarctic) return;
+  if (S.view === "regionForm" && S.draft) {
+    S.draft.countries.has(key) ? S.draft.countries.delete(key) : S.draft.countries.add(key);
+    styleGlobe(); renderPanel(); return;
+  }
+  select({ type: "country", key }, false);
+}
+
+async function loadWorld() {
+  let topo;
+  try { topo = await (await fetch("countries-110m.json")).json(); }
+  catch (e) { $("#panel").innerHTML = `<h2>Map didn't load</h2><p class="muted">The country shapes file couldn't be fetched. Reload the page to try again.</p>`; return; }
+  const fc = topojson.feature(topo, topo.objects.countries);
+  const countries = fc.features.map(f => {
+    const raw = f.properties.name, key = NAME_FIX[raw] || raw;
+    let main = f;
+    if (f.geometry.type === "MultiPolygon") {
+      let best = null, area = -1;
+      for (const coords of f.geometry.coordinates) { const g = { type: "Polygon", coordinates: coords }, a = d3.geoArea(g); if (a > area) { area = a; best = g; } }
+      main = best;
+    }
+    return { key, iso: f.id || "", feature: f, centroid: d3.geoCentroid(main), micro: false, antarctic: /Antarctic/.test(raw) };
+  });
+  for (const [key, iso, lon, lat] of MICRO) countries.push({ key, iso, lonlat: [lon, lat], centroid: [lon, lat], micro: true, antarctic: false });
+  countries.sort((a, b) => a.key.localeCompare(b.key));
+  S.countries = countries; S.byKey = new Map(countries.map(c => [c.key, c]));
+
+  landSel = gLand.selectAll("path").data(countries.filter(c => !c.micro)).join("path")
+    .attr("class", "land").attr("data-key", d => d.key);
+  microSel = gMicro.selectAll("circle").data(countries.filter(c => c.micro)).join("circle")
+    .attr("class", "land micro").attr("data-key", d => d.key);
+  for (const sel of [landSel, microSel]) {
+    sel.on("click", (e, d) => onGlobePick(d.key))
+       .on("pointermove", (e, d) => { if (!d.antarctic) showTip(e, `${d.key} · ${statusWord[S.info.get(d.key)?.status || "none"]}`); })
+       .on("pointerleave", hideTip);
+  }
+  landSel.filter(d => d.antarctic).classed("antarctic", true);
+  resize(); refresh();
+}
+
+function styleGlobe() {
+  if (!landSel) return;
+  let members = null;
+  if (S.view === "regionForm" && S.draft) members = S.draft.countries;
+  else if (S.view === "detail" && S.sel?.type === "region") members = new Set(S.regionBySlug.get(S.sel.key)?.countries || []);
+  const apply = sel => sel.attr("class", d => {
+    const st = S.info.get(d.key)?.status || "none";
+    let c = "land s-" + st + (d.micro ? " micro" : "") + (d.antarctic ? " antarctic" : "");
+    if (members) c += members.has(d.key) ? " member" : " dim";
+    if (S.sel?.type === "country" && S.sel.key === d.key && S.view !== "regionForm") c += " sel";
+    return c;
+  });
+  apply(landSel); apply(microSel);
+  microSel.filter(d => S.sel?.key === d.key).raise();
+  const hb = $("#hintBar");
+  if (S.view === "regionForm") { hb.hidden = false; hb.textContent = "Click countries to add or remove them from this region"; }
+  else hb.hidden = true;
+}
+
+/* ---------- Selection ---------- */
+function select(sel, fly = true) {
+  S.sel = sel; S.view = "detail"; S.draft = null;
+  if (sel?.type === "country") {
+    const c = S.byKey.get(sel.key);
+    if (c) { if (fly) flyTo(c.centroid); else stopMotion(); }
+  } else if (sel?.type === "region") {
+    const reg = S.regionBySlug.get(sel.key);
+    const pts = (reg?.countries || []).map(k => S.byKey.get(k)?.centroid).filter(Boolean);
+    if (pts.length) {
+      const center = d3.geoCentroid({ type: "MultiPoint", coordinates: pts });
+      const spread = Math.max(...pts.map(p => d3.geoDistance(p, center)));
+      flyTo(center, clamp(1.2 / (spread * 2 + 0.15), 1, 4));
+    }
+  }
+  styleGlobe(); renderPanel();
+  $("#panel").scrollTop = 0;
+}
+
+/* ---------- Header ---------- */
+function renderTally() {
+  const vals = [...S.info.entries()].filter(([k]) => !S.byKey.get(k).antarctic).map(([, v]) => v.status);
+  const total = vals.length, eaten = vals.filter(s => s === "eaten").length, region = vals.filter(s => s === "eaten-region").length, want = vals.filter(s => s === "want").length;
+  const nEaten = S.places.filter(p => p.status === "eaten").length;
+  $("#tally").innerHTML =
+    `<span><i class="dot" style="background:var(--eaten)"></i><b>${eaten}</b> / ${total} countries eaten</span>`
+    + (region ? `<span><i class="dot" style="background:var(--eaten-soft)"></i><b>${region}</b> via regions</span>` : "")
+    + `<span><i class="dot" style="background:var(--want)"></i><b>${want}</b> on the list</span>`
+    + `<span><b>${nEaten}</b> ${nEaten === 1 ? "restaurant visited" : "restaurants visited"}</span>`;
+}
+
+/* ---------- Panel ---------- */
+const panel = $("#panel");
+function originLabel(p) {
+  const r = resolve(p.origin);
+  if (!r) return p.origin || "Unplaced";
+  return r.kind === "country" ? r.key : S.regionBySlug.get(r.key).name;
+}
+function placeCard(p, opts = {}) {
+  const meta = [];
+  if (opts.showOrigin) meta.push(`<span>${esc(originLabel(p))}</span>`);
+  if (p.city) meta.push(`<span>${esc(p.city)}</span>`);
+  if (p.status === "eaten" && p.date) meta.push(`<span>Eaten ${esc(fmtDate(p.date))}</span>`);
+  if (p.status === "want") meta.push(`<span>Want to try</span>`);
+  return `<article class="place ${p.status === "eaten" ? "eaten" : "want"}">
+    <div class="nm">${esc(p.name)}${p.example ? ` <span class="chip ex">Example</span>` : ""}</div>
+    ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
+    ${p.notes ? `<p class="notes">${esc(p.notes)}</p>` : ""}
+    ${S.canWrite ? `<div class="acts"><button class="btn small ghost" data-act="edit-place" data-id="${esc(p.id)}">Edit</button>
+      <button class="btn small ghost danger" data-act="delete-place" data-id="${esc(p.id)}">Delete</button></div>` : ""}
+  </article>`;
+}
+const byRecent = (a, b) => (b.status === "eaten") - (a.status === "eaten") || String(b.date || "").localeCompare(String(a.date || "")) || String(a.name).localeCompare(String(b.name));
+const noteHtml = () => S.note ? `<p class="note">${esc(S.note)}</p>` : "";
+
+function renderPanel() {
+  if (!S.countries.length) { panel.innerHTML = `<p class="muted">Loading the map…</p>`; return; }
+  if (S.view === "placeForm") return renderPlaceForm();
+  if (S.view === "regionForm") return renderRegionForm();
+  if (S.sel?.type === "country") return renderCountry(S.sel.key);
+  if (S.sel?.type === "region") return renderRegion(S.sel.key);
+  renderOverview();
+}
+
+function renderOverview() {
+  const eaten = S.places.filter(p => p.status === "eaten").sort(byRecent).slice(0, 6);
+  const want = S.places.filter(p => p.status === "want").sort((a, b) => String(a.name).localeCompare(String(b.name))).slice(0, 8);
+  const examples = S.places.filter(p => p.example).length;
+  const row = p => `<button class="rowlink" data-act="open-origin" data-id="${esc(p.id)}"><span class="t">${esc(p.name)}</span><span class="o">${esc(originLabel(p))}${p.status === "eaten" && p.date ? " · " + esc(fmtDate(p.date)) : ""}</span></button>`;
+  const usedRegions = S.regions.filter(r => S.regionPlaces.get(r.slug)?.length);
+  const otherRegions = S.regions.filter(r => !S.regionPlaces.get(r.slug)?.length);
+  const regionChip = r => `<button class="chip" data-act="select-region" data-key="${esc(r.slug)}">${esc(r.name)}${S.regionPlaces.get(r.slug)?.length ? ` <span class="n">${S.regionPlaces.get(r.slug).length}</span>` : ""}</button>`;
+  panel.innerHTML = `
+    <div>
+      <h2>${S.mode === "static" ? "Where I've eaten" : "Your food atlas"}</h2>
+      <p class="muted" style="margin-top:6px">${S.mode === "static" ? "Spin the globe and pick a country to see the restaurants I've eaten at for its food, and the ones still on my list." : "Spin the globe and pick a country to see where you've eaten its food, what's on your list, or that there's nothing yet."}</p>
+    </div>
+    ${noteHtml()}
+    ${S.canWrite ? `<div class="btnrow"><button class="btn primary" data-act="add">Add a place</button></div>` : ""}
+    ${!S.places.length && S.loaded ? `<div class="nodata"><strong>No places yet</strong><span class="muted small">${S.canWrite ? "Add a restaurant with its cuisine's country or a regional cuisine like West African or Levantine, and the globe fills in." : "Nothing has been added to this atlas yet."}</span></div>` : ""}
+    ${eaten.length ? `<section><h3>Recently eaten</h3><div>${eaten.map(row).join("")}</div></section>` : ""}
+    ${want.length ? `<section><h3>Want to try</h3><div>${want.map(row).join("")}</div></section>` : ""}
+    ${S.unplaced.length ? `<section><h3>Unplaced cuisines</h3><p class="small muted" style="margin-bottom:8px">These origins don't match a country or region. Edit the place, or make a region with that name.</p><div class="list">${S.unplaced.map(p => placeCard(p, { showOrigin: true })).join("")}</div></section>` : ""}
+    <section>
+      <h3>Regional cuisines</h3>
+      <p class="small muted" style="margin-bottom:10px">A place tagged with a region lights up every country in it.</p>
+      <div class="chips">${usedRegions.map(regionChip).join("")}${otherRegions.map(regionChip).join("")}</div>
+      ${S.canWrite ? `<div class="btnrow" style="margin-top:10px"><button class="btn small" data-act="new-region">New region</button></div>` : ""}
+    </section>
+    ${examples && S.canWrite ? `<p class="note">${plural(examples, "example place")} ${examples === 1 ? "is" : "are"} mixed in to show how the globe fills. <button class="btn small" data-act="remove-examples" style="margin-left:6px">Remove examples</button></p>` : ""}
+  `;
+}
+
+function renderCountry(key) {
+  const c = S.byKey.get(key), inf = S.info.get(key) || { direct: [], via: [], status: "none" };
+  const eaten = inf.direct.filter(p => p.status === "eaten").sort(byRecent);
+  const want = inf.direct.filter(p => p.status === "want").sort(byRecent);
+  const viaGroups = new Map();
+  for (const { p, reg } of inf.via) { if (!viaGroups.has(reg.slug)) viaGroups.set(reg.slug, { reg, items: [] }); viaGroups.get(reg.slug).items.push(p); }
+  const inRegions = S.regions.filter(r => r.countries.includes(key));
+  const nEaten = eaten.length + inf.via.filter(x => x.p.status === "eaten").length;
+  const stamp = {
+    "eaten": `Tasted<small>${plural(eaten.length, "place")}</small>`,
+    "eaten-region": `Tasted<small>via region</small>`,
+    "want": `On the list`,
+    "none": `No data`
+  }[inf.status];
+  panel.innerHTML = `
+    <button class="back" data-act="home">← All places</button>
+    <div class="headrow">
+      <div>
+        <h2>${esc(c.key)}</h2>
+        <p class="mono muted" style="margin-top:6px">${c.iso ? "ISO 3166 · " + esc(c.iso) : "No ISO code"}${c.micro ? " · shown as a dot" : ""}</p>
+      </div>
+      <div class="stamp ${inf.status}">${stamp}</div>
+    </div>
+    ${noteHtml()}
+    ${eaten.length ? `<section><h3>Eaten here</h3><div class="list">${eaten.map(p => placeCard(p)).join("")}</div></section>` : ""}
+    ${want.length ? `<section><h3>Want to try</h3><div class="list">${want.map(p => placeCard(p)).join("")}</div></section>` : ""}
+    ${[...viaGroups.values()].map(g => `<section><h3>Through ${esc(g.reg.name)} cuisine</h3><div class="list">${g.items.sort(byRecent).map(p => placeCard(p)).join("")}</div></section>`).join("")}
+    ${inf.status === "none" ? `<div class="nodata"><strong>No data</strong><span class="muted small">${S.mode === "static" ? `No ${esc(c.key)} restaurants eaten at or on the list yet.` : `You haven't eaten ${esc(c.key)} food here yet, and it isn't on your want-to-try list.`}</span>
+      ${S.canWrite ? `<button class="btn primary" data-act="add" data-origin="${esc(c.key)}">Add a ${esc(c.key)} place</button>` : ""}</div>`
+      : (S.canWrite ? `<div class="btnrow"><button class="btn" data-act="add" data-origin="${esc(c.key)}">Add a ${esc(c.key)} place</button></div>` : "")}
+    ${inRegions.length ? `<section><h3>Part of</h3><div class="chips">${inRegions.map(r => `<button class="chip" data-act="select-region" data-key="${esc(r.slug)}">${esc(r.name)}</button>`).join("")}</div></section>` : ""}
+    ${nEaten && !eaten.length && inf.status === "eaten-region" ? `<p class="small muted">Nothing tagged ${esc(c.key)} directly yet. It's lit because you've eaten a regional cuisine that includes it.</p>` : ""}
+  `;
+}
+
+function renderRegion(slug) {
+  const r = S.regionBySlug.get(slug);
+  if (!r) { S.sel = null; return renderOverview(); }
+  const tagged = (S.regionPlaces.get(slug) || []).slice().sort(byRecent);
+  const memberPlaces = r.countries.flatMap(k => (S.info.get(k)?.direct || []).map(p => ({ p, k })));
+  const tastedMembers = r.countries.filter(k => S.info.get(k)?.status === "eaten").length;
+  panel.innerHTML = `
+    <button class="back" data-act="home">← All places</button>
+    <div class="headrow">
+      <div>
+        <h2>${esc(r.name)}</h2>
+        <p class="mono muted" style="margin-top:6px">Regional cuisine · ${plural(r.countries.length, "country").replace("countrys", "countries")}${r.edited ? " · edited" : ""}${!r.builtin ? " · yours" : ""}</p>
+      </div>
+      <div class="stamp ${tagged.some(p => p.status === "eaten") ? "eaten" : tagged.length ? "want" : "none"}">${tagged.some(p => p.status === "eaten") ? "Tasted" : tagged.length ? "On the list" : "No data"}</div>
+    </div>
+    ${r.aliases.length ? `<p class="small muted">Also matches: ${r.aliases.map(esc).join(", ")}</p>` : ""}
+    <section><h3>Countries</h3><div class="chips">${r.countries.map(k => {
+      const st = S.info.get(k)?.status || "none";
+      return `<button class="chip" data-act="select-country" data-key="${esc(k)}"><i class="sw ${st}" style="margin-right:0"></i>${esc(k)}</button>`;
+    }).join("") || `<span class="muted small">No countries yet.</span>`}</div>
+    <p class="small muted" style="margin-top:8px">${tastedMembers} of ${r.countries.length} eaten directly.</p></section>
+    <section><h3>Tagged ${esc(r.name)}</h3>${tagged.length ? `<div class="list">${tagged.map(p => placeCard(p)).join("")}</div>` : `<p class="small muted">No places tagged with this region.</p>`}</section>
+    ${memberPlaces.length ? `<section><h3>From its countries</h3><div class="list">${memberPlaces.sort((a, b) => byRecent(a.p, b.p)).map(x => placeCard(x.p, { showOrigin: true })).join("")}</div></section>` : ""}
+    ${S.canWrite ? `<div class="btnrow"><button class="btn primary" data-act="add" data-origin="${esc(r.name)}">Add a ${esc(r.name)} place</button><button class="btn" data-act="edit-region" data-key="${esc(r.slug)}">Edit region</button></div>` : ""}
+  `;
+}
+
+function renderPlaceForm() {
+  const p = S.editingPlace || {};
+  const origin = p.origin ?? S.prefillOrigin ?? "";
+  const status = p.status || "eaten";
+  panel.innerHTML = `
+    <button class="back" data-act="cancel">← Cancel</button>
+    <h2>${p.id ? "Edit place" : "Add a place"}</h2>
+    <form id="placeForm" novalidate>
+      <label>Restaurant<input type="text" id="f-name" required maxlength="120" value="${esc(p.name || "")}" autocomplete="off"></label>
+      <label>Cuisine origin<input type="text" id="f-origin" list="originList" required maxlength="80" value="${esc(origin)}" placeholder="Ethiopia, Thai, Levantine, West African…" autocomplete="off">
+        <span class="hint" id="f-origin-hint"></span></label>
+      <div class="field"><span>Status</span>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="f-status" id="f-status-eaten" value="eaten" ${status === "eaten" ? "checked" : ""}>Eaten</label>
+          <label><input type="radio" name="f-status" id="f-status-want" value="want" ${status === "want" ? "checked" : ""}>Want to try</label>
+        </div></div>
+      <label>City<input type="text" id="f-city" maxlength="80" value="${esc(p.city || "")}" autocomplete="off"></label>
+      <label id="f-date-wrap" ${status === "eaten" ? "" : "hidden"}>Date eaten <span class="hint">Optional</span><input type="date" id="f-date" value="${esc(p.date || "")}"></label>
+      <label>Notes<textarea id="f-notes" maxlength="1000" placeholder="What you ordered, who you went with">${esc(p.notes || "")}</textarea></label>
+      <p class="hint" id="f-error" role="alert"></p>
+      <div class="btnrow"><button class="btn primary" type="submit" id="f-save">${p.id ? "Save changes" : "Add place"}</button><button class="btn" type="button" data-act="cancel">Cancel</button></div>
+    </form>`;
+  const oi = $("#f-origin"), hint = $("#f-origin-hint");
+  const upd = () => {
+    const r = resolve(oi.value);
+    if (!oi.value.trim()) { hint.textContent = "A country, a cuisine like Thai, or a region like Levantine."; hint.className = "hint"; }
+    else if (!r) { hint.textContent = "Not recognized. It will be listed as unplaced until a region with this name exists."; hint.className = "hint"; }
+    else if (r.kind === "country") { hint.textContent = "Maps to " + r.key; hint.className = "hint ok"; }
+    else { const reg = S.regionBySlug.get(r.key); hint.textContent = `Regional cuisine: ${reg.name}, ${plural(reg.countries.length, "country").replace("countrys", "countries")}`; hint.className = "hint ok"; }
+  };
+  oi.addEventListener("input", upd); upd();
+  panel.querySelectorAll('input[name="f-status"]').forEach(r => r.addEventListener("change", () => { $("#f-date-wrap").hidden = !$("#f-status-eaten").checked; }));
+  $("#placeForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("#f-name").value.trim(), originV = oi.value.trim();
+    if (!name || !originV) { $("#f-error").textContent = !name ? "Give the restaurant a name." : "Add the cuisine's origin."; return; }
+    const st = $("#f-status-eaten").checked ? "eaten" : "want";
+    const body = { name, origin: originV, status: st, city: $("#f-city").value.trim(), notes: $("#f-notes").value.trim(), date: st === "eaten" ? $("#f-date").value : "", updated: Date.now() };
+    if (p.id) body.created = p.created || Date.now(); else body.created = Date.now();
+    if (p.example) body.example = true;
+    $("#f-save").disabled = true;
+    try {
+      await Store.savePlace(p.id ? { id: p.id, ...body } : body);
+      toast(p.id ? "Saved" : "Added " + name);
+      const r = resolve(originV);
+      S.editingPlace = null; S.view = "detail";
+      if (r) select({ type: r.kind, key: r.key }); else { S.sel = null; refresh(); }
+    } catch (err) {
+      $("#f-save").disabled = false;
+      $("#f-error").textContent = err?.code === "quota_exceeded" ? "The atlas is full. Delete some places to add more." : "Couldn't save. Check your connection and try again.";
+    }
+  });
+  $("#f-name").focus();
+}
+
+function renderRegionForm() {
+  const d = S.draft;
+  panel.innerHTML = `
+    <button class="back" data-act="cancel-region">← Cancel</button>
+    <h2>${d.isNew ? "New region" : "Edit " + esc(d.origName)}</h2>
+    <p class="small muted">Click countries on the globe to add or remove them. Places tagged with this region light up every country in it.</p>
+    <form id="regionForm" novalidate>
+      <label>Name<input type="text" id="r-name" required maxlength="60" value="${esc(d.name)}" placeholder="e.g. Hawaiian, Sichuan, Horn of Africa" autocomplete="off"></label>
+      <label>Other names <span class="hint">Comma separated. Any of these work as a cuisine origin.</span><input type="text" id="r-aliases" maxlength="300" value="${esc(d.aliases.join(", "))}" autocomplete="off"></label>
+      <div class="field"><span>Countries <span class="hint" style="margin-left:4px">${d.countries.size}</span></span>
+        <div class="chips">${[...d.countries].sort().map(k => `<button type="button" class="chip" data-act="draft-remove" data-key="${esc(k)}" aria-label="Remove ${esc(k)}">${esc(k)} <span aria-hidden="true">×</span></button>`).join("") || `<span class="small muted">None yet. Click countries on the globe.</span>`}</div>
+        <input type="text" id="r-add" list="countryList" placeholder="Or type a country and press Enter" autocomplete="off">
+      </div>
+      <p class="hint" id="r-error" role="alert"></p>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="r-save">Save region</button>
+        <button class="btn" type="button" data-act="cancel-region">Cancel</button>
+        ${d.builtin && d.edited ? `<button class="btn ghost" type="button" data-act="reset-region">Reset to default</button>` : ""}
+        ${!d.builtin && !d.isNew ? `<button class="btn ghost danger" type="button" data-act="delete-region">Delete region</button>` : ""}
+      </div>
+    </form>
+    <datalist id="countryList">${S.countries.filter(c => !c.antarctic).map(c => `<option value="${esc(c.key)}"></option>`).join("")}</datalist>`;
+  const keep = () => { d.name = $("#r-name").value; d.aliases = $("#r-aliases").value.split(",").map(s => s.trim()).filter(Boolean); };
+  $("#r-name").addEventListener("input", keep); $("#r-aliases").addEventListener("input", keep);
+  $("#r-add").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return; e.preventDefault();
+    const r = resolve(e.target.value);
+    if (r?.kind === "country") { d.countries.add(r.key); styleGlobe(); renderRegionForm(); $("#r-add").focus(); }
+    else $("#r-error").textContent = "That isn't a country on the map.";
+  });
+  $("#regionForm").addEventListener("submit", async e => {
+    e.preventDefault(); keep();
+    const name = d.name.trim();
+    if (!name) { $("#r-error").textContent = "Give the region a name."; return; }
+    if (!d.countries.size) { $("#r-error").textContent = "Add at least one country."; return; }
+    const hit = resolve(name);
+    const clash = hit && (hit.kind === "region" ? hit.key !== d.slug : norm(hit.key) === norm(name));
+    if (clash) { $("#r-error").textContent = `"${name}" already means ${hit.kind === "country" ? hit.key : S.regionBySlug.get(hit.key).name}. Pick another name.`; return; }
+    let slug = d.slug;
+    if (d.isNew) { slug = slugify(name); let i = 2; while (S.regionBySlug.has(slug)) slug = slugify(name) + "-" + i++; }
+    $("#r-save").disabled = true;
+    try {
+      await Store.saveRegion({ id: slug, name, aliases: d.aliases, countries: [...d.countries].sort(), updated: Date.now() });
+      toast("Region saved"); S.draft = null; S.view = "detail"; refresh(); select({ type: "region", key: slug });
+    } catch (err) { $("#r-save").disabled = false; $("#r-error").textContent = "Couldn't save the region. Try again."; }
+  });
+}
+
+/* ---------- Actions ---------- */
+let pendingDelete = null;
+panel.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, key = b.dataset.key, id = b.dataset.id;
+  if (act === "home") { S.sel = null; S.view = "detail"; styleGlobe(); renderPanel(); }
+  else if (act === "select-country") select({ type: "country", key });
+  else if (act === "select-region") select({ type: "region", key });
+  else if (act === "open-origin") { const p = S.places.find(x => x.id === id); const r = p && resolve(p.origin); if (r) select({ type: r.kind, key: r.key }); }
+  else if (act === "add") { S.view = "placeForm"; S.editingPlace = null; S.prefillOrigin = b.dataset.origin || ""; renderPanel(); panel.scrollTop = 0; }
+  else if (act === "edit-place") { S.editingPlace = S.places.find(x => x.id === id) || null; S.view = "placeForm"; renderPanel(); panel.scrollTop = 0; }
+  else if (act === "cancel") { S.view = "detail"; S.editingPlace = null; renderPanel(); }
+  else if (act === "delete-place") {
+    if (pendingDelete !== id) {
+      pendingDelete = id; b.textContent = "Confirm delete"; b.classList.add("confirm");
+      setTimeout(() => { if (pendingDelete === id) { pendingDelete = null; b.textContent = "Delete"; b.classList.remove("confirm"); } }, 4000);
+      return;
+    }
+    pendingDelete = null;
+    try { await Store.deletePlace(id); toast("Deleted"); } catch (err) { toast("Couldn't delete. Try again."); }
+  }
+  else if (act === "remove-examples") {
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirm: remove examples"; b.classList.add("confirm"); return; }
+    const ex = S.places.filter(p => p.example);
+    for (const p of ex) { try { await Store.deletePlace(p.id); } catch (err) {} }
+    toast("Examples removed");
+  }
+  else if (act === "new-region") { S.draft = { slug: "", name: "", origName: "", aliases: [], countries: new Set(), builtin: false, isNew: true }; S.view = "regionForm"; stopMotion(); styleGlobe(); renderPanel(); }
+  else if (act === "edit-region") {
+    const r = S.regionBySlug.get(key);
+    S.draft = { slug: r.slug, name: r.name, origName: r.name, aliases: r.aliases.slice(), countries: new Set(r.countries), builtin: r.builtin, edited: r.edited, isNew: false };
+    S.view = "regionForm"; styleGlobe(); renderPanel();
+  }
+  else if (act === "cancel-region") { const back = S.draft && !S.draft.isNew ? S.draft.slug : null; S.draft = null; S.view = "detail"; if (back) S.sel = { type: "region", key: back }; styleGlobe(); renderPanel(); }
+  else if (act === "draft-remove") { S.draft.countries.delete(key); styleGlobe(); renderRegionForm(); }
+  else if (act === "reset-region" || act === "delete-region") {
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = act === "reset-region" ? "Confirm reset" : "Confirm delete"; b.classList.add("confirm"); return; }
+    const slug = S.draft.slug;
+    try { await Store.deleteRegion(slug); toast(act === "reset-region" ? "Region reset" : "Region deleted"); } catch (err) { toast("Couldn't change the region. Try again."); return; }
+    S.draft = null; S.view = "detail"; S.sel = act === "reset-region" ? { type: "region", key: slug } : null; refresh();
+  }
+});
+
+$("#findForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#findInput").value, r = resolve(v);
+  if (!r) { toast(v.trim() ? `No country or regional cuisine called "${v.trim()}"` : "Type a country or regional cuisine"); return; }
+  $("#findInput").value = ""; $("#findInput").blur();
+  select({ type: r.kind, key: r.key });
+});
+$("#findInput").addEventListener("change", e => { if (resolve(e.target.value)) $("#findForm").requestSubmit(); });
+
+let toastT = 0;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !e.target.closest("input, textarea")) {
+    if (S.view === "regionForm") panel.querySelector('[data-act="cancel-region"]')?.click();
+    else if (S.view === "placeForm") { S.view = "detail"; renderPanel(); }
+    else if (S.sel) { S.sel = null; styleGlobe(); renderPanel(); }
+  }
+});
+
+renderPanel();
+loadWorld();
+initStore();
+})();
+</script>
+</body>
+</html>

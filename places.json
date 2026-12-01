@@ -1,0 +1,11 @@
+{
+  "places": [
+    { "name": "Abyssinia Table", "origin": "Ethiopia", "status": "eaten", "city": "Sample City", "date": "2025-09-14", "notes": "Shared a veggie combo on injera.", "example": true },
+    { "name": "Jollof Corner", "origin": "West African", "status": "eaten", "city": "Sample City", "date": "2025-06-02", "notes": "Jollof rice, suya, fried plantain.", "example": true },
+    { "name": "Cedar & Za'atar", "origin": "Levantine", "status": "want", "city": "Sample City", "notes": "Friend recommends the manakish.", "example": true },
+    { "name": "Pho Lantern", "origin": "Vietnamese", "status": "eaten", "city": "Sample City", "date": "2024-12-10", "example": true },
+    { "name": "Oaxaca Mole House", "origin": "Mexico", "status": "want", "city": "Sample City", "example": true },
+    { "name": "Kimchi Garage", "origin": "Korean", "status": "eaten", "city": "Sample City", "date": "2025-03-21", "example": true }
+  ],
+  "regions": []
+}
