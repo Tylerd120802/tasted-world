@@ -1,11 +1,11 @@
 {
   "places": [
-    { "name": "Abyssinia Table", "origin": "Ethiopia", "status": "eaten", "city": "Sample City", "date": "2025-09-14", "notes": "Shared a veggie combo on injera.", "example": true },
-    { "name": "Jollof Corner", "origin": "West African", "status": "eaten", "city": "Sample City", "date": "2025-06-02", "notes": "Jollof rice, suya, fried plantain.", "example": true },
-    { "name": "Cedar & Za'atar", "origin": "Levantine", "status": "want", "city": "Sample City", "notes": "Friend recommends the manakish.", "example": true },
-    { "name": "Pho Lantern", "origin": "Vietnamese", "status": "eaten", "city": "Sample City", "date": "2024-12-10", "example": true },
-    { "name": "Oaxaca Mole House", "origin": "Mexico", "status": "want", "city": "Sample City", "example": true },
-    { "name": "Kimchi Garage", "origin": "Korean", "status": "eaten", "city": "Sample City", "date": "2025-03-21", "example": true }
+    { "name": "Abyssinia Table", "origin": "Ethiopia", "status": "eaten", "city": "Chicago", "neighborhood": "Edgewater", "lat": 41.9905, "lng": -87.6603, "date": "2025-09-14", "notes": "Shared a veggie combo on injera.", "example": true },
+    { "name": "Jollof Corner", "origin": "West African", "status": "eaten", "city": "Chicago", "neighborhood": "Rogers Park", "lat": 42.0098, "lng": -87.6681, "date": "2025-06-02", "notes": "Jollof rice, suya, fried plantain.", "example": true },
+    { "name": "Cedar & Za'atar", "origin": "Levantine", "status": "want", "city": "Chicago", "neighborhood": "Albany Park", "lat": 41.9683, "lng": -87.7168, "notes": "Friend recommends the manakish.", "example": true },
+    { "name": "Pho Lantern", "origin": "Vietnamese", "status": "eaten", "city": "Chicago", "neighborhood": "Uptown", "lat": 41.9732, "lng": -87.6594, "date": "2024-12-10", "example": true },
+    { "name": "Oaxaca Mole House", "origin": "Mexico", "status": "want", "city": "Chicago", "neighborhood": "Pilsen", "lat": 41.8571, "lng": -87.6572, "example": true },
+    { "name": "Kimchi Garage", "origin": "Korean", "status": "eaten", "city": "Chicago", "neighborhood": "Logan Square", "lat": 41.9231, "lng": -87.7084, "date": "2025-03-21", "example": true }
   ],
   "regions": []
 }

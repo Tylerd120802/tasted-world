@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* Layout: one-screen atlas. The globe owns the left field; a passport-style panel on the right reads out the picked country. Stacks on phones. */
 :root {
@@ -54,8 +55,17 @@
   color-scheme: dark;
 }
 
+/* World-region colours for map pins */
+:root { --tile-filter: grayscale(.9) contrast(.92) brightness(1.04); --g-africa: #d06a0a; --g-mena: #a88200; --g-europe: #2f5fd0; --g-sca: #c2378f; --g-eastasia: #d62828; --g-sea: #23964a; --g-latam: #7b3fc4; --g-na: #138fae; --g-other: #7a8a90; --pin-edge: #ffffff; --pin-hollow: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --tile-filter: invert(1) hue-rotate(180deg) grayscale(.9) brightness(.82) contrast(.88); --g-africa: #f08a2a; --g-mena: #d7b13a; --g-europe: #7098ff; --g-sca: #e765b3; --g-eastasia: #ff6161; --g-sea: #4cc777; --g-latam: #a77bf0; --g-na: #3fc0dc; --g-other: #8fa2a9; --pin-edge: #0e1518; --pin-hollow: #162126; }
+}
+:root[data-theme="dark"] { --tile-filter: invert(1) hue-rotate(180deg) grayscale(.9) brightness(.82) contrast(.88); --g-africa: #f08a2a; --g-mena: #d7b13a; --g-europe: #7098ff; --g-sca: #e765b3; --g-eastasia: #ff6161; --g-sea: #4cc777; --g-latam: #a77bf0; --g-na: #3fc0dc; --g-other: #8fa2a9; --pin-edge: #0e1518; --pin-hollow: #162126; }
+
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
+  margin: 0;
   background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -79,7 +89,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .find svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: var(--muted); fill: none; stroke-width: 2; pointer-events: none; }
 
 /* Globe */
-.stage { position: relative; min-height: 0; min-width: 0; border-radius: 18px; overflow: hidden;
+.stage { isolation: isolate; position: relative; min-height: 0; min-width: 0; border-radius: 18px; overflow: hidden;
   background: radial-gradient(120% 90% at 50% 45%, var(--surface-2), var(--bg) 70%); }
 #globeWrap { position: absolute; inset: 0; cursor: grab; touch-action: none; }
 #globeWrap.grabbing { cursor: grabbing; }
@@ -181,6 +191,39 @@ textarea { min-height: 76px; resize: vertical; }
 
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 10px; font-size: .88rem; box-shadow: var(--shadow); z-index: 20; max-width: calc(100% - 32px); }
 
+/* View switch */
+.viewtoggle { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.viewtoggle button { border: 0; background: none; padding: 5px 16px; border-radius: 999px; cursor: pointer; font-weight: 500; font-size: .88rem; color: var(--muted); }
+.viewtoggle button:hover { color: var(--ink); }
+.viewtoggle button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+
+/* Map */
+#map { position: absolute; inset: 0; background: var(--surface-2); }
+.leaflet-container { font: inherit; }
+.leaflet-tile-pane { filter: var(--tile-filter); }
+.leaflet-bar { border: 1px solid var(--line) !important; box-shadow: var(--shadow) !important; border-radius: 10px !important; overflow: hidden; }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--surface); color: var(--ink); border-bottom-color: var(--line); }
+.leaflet-bar a.leaflet-disabled { color: var(--muted); background: var(--surface-2); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 82%, transparent) !important; color: var(--muted); font-size: 10px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.leaflet-popup-content-wrapper { border-radius: 12px; }
+.leaflet-popup-content { margin: 12px 16px 12px 14px; font-size: .86rem; line-height: 1.4; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.pop { display: flex; flex-direction: column; gap: 2px; min-width: 170px; }
+.pop strong { font-size: .95rem; display: flex; align-items: center; gap: 7px; }
+.pop .muted { font-size: .8rem; }
+.pin { background: none; border: 0; }
+.pin svg { display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.pin.off { opacity: .25; }
+.pin:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 50%; }
+.maplegend { z-index: 1000; max-width: calc(100% - 150px); }
+.gdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; flex: none; }
+.gdot.solid { background: var(--muted); }
+.gdot.hollow { border: 2px solid var(--muted); }
+.place .nm .gdot { align-self: center; margin-right: 0; }
+.place.focus { box-shadow: 0 0 0 2px var(--ink); }
+
 @media (max-width: 860px) {
   html, body { height: auto; }
   .app { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 14px; }
@@ -189,6 +232,7 @@ textarea { min-height: 76px; resize: vertical; }
   .stage { height: min(92vw, 520px); }
   .panel { overflow: visible; }
   .legend { right: 56px; }
+  .legend.maplegend { right: 12px; bottom: 22px; max-width: none; font-size: .72rem; gap: 4px 10px; padding: 5px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .land { transition: none; } }
 </style>
@@ -201,25 +245,31 @@ textarea { min-height: 76px; resize: vertical; }
       <h1>Tasted World</h1>
       <div class="tally" id="tally" aria-live="polite"></div>
     </div>
+    <div class="viewtoggle" role="tablist" aria-label="View">
+      <button type="button" role="tab" id="vt-globe" data-view="globe" aria-selected="true">Globe</button>
+      <button type="button" role="tab" id="vt-map" data-view="map" aria-selected="false">Map</button>
+    </div>
     <form class="find" id="findForm" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
       <input type="search" id="findInput" list="originList" placeholder="Find a country or regional cuisine" aria-label="Find a country or regional cuisine" autocomplete="off">
     </form>
   </header>
 
-  <section class="stage" aria-label="Globe">
+  <section class="stage" aria-label="Globe and map">
     <div id="globeWrap">
       <svg id="globe" role="img" aria-label="Spinnable globe. Drag to spin, click a country to see its status."></svg>
     </div>
+    <div id="map" hidden></div>
+    <div class="legend maplegend" id="mapLegend" aria-hidden="true" hidden></div>
     <div class="hint-bar" id="hintBar" hidden></div>
     <div class="tip" id="tip" hidden></div>
-    <div class="legend" aria-hidden="true">
+    <div class="legend" id="globeLegend" aria-hidden="true">
       <span><i class="sw eaten"></i>Eaten</span>
       <span><i class="sw eaten-region"></i>Eaten via a regional cuisine</span>
       <span><i class="sw want"></i>Want to try</span>
       <span><i class="sw none"></i>No data</span>
     </div>
-    <div class="zoom">
+    <div class="zoom" id="globeZoom">
       <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
       <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
       <button type="button" id="zoomReset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"></path><path d="M4 4v4h4"></path></svg></button>
@@ -233,6 +283,7 @@ textarea { min-height: 76px; resize: vertical; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (() => {
 "use strict";
@@ -319,6 +370,22 @@ const BUILTIN_REGIONS = [
   { slug: "pacific-islander", name: "Pacific Islander", aliases: ["Polynesian","Pacific Islands","Melanesian"], countries: ["Fiji","Samoa","Tonga","Vanuatu","Solomon Islands","Papua New Guinea","New Caledonia"] }
 ];
 
+// World regions used to colour map pins. Every country on the globe belongs to one.
+const GROUPS = [
+  { id: "africa", name: "Sub-Saharan Africa", color: "var(--g-africa)", countries: ["Angola","Benin","Botswana","Burkina Faso","Burundi","Cameroon","Central African Republic","Chad","Republic of the Congo","DR Congo","Côte d'Ivoire","Djibouti","Equatorial Guinea","Eritrea","Ethiopia","Gabon","Gambia","Ghana","Guinea","Guinea-Bissau","Kenya","Lesotho","Liberia","Madagascar","Malawi","Mali","Mauritania","Mozambique","Namibia","Niger","Nigeria","Rwanda","Senegal","Sierra Leone","Somalia","Somaliland","South Africa","South Sudan","Sudan","Tanzania","Togo","Uganda","Zambia","Zimbabwe","Eswatini","Mauritius","Cape Verde","Seychelles"] },
+  { id: "mena", name: "Middle East & North Africa", color: "var(--g-mena)", countries: ["Algeria","Egypt","Libya","Morocco","Tunisia","Western Sahara","Iran","Iraq","Israel","Jordan","Kuwait","Lebanon","Oman","Palestine","Qatar","Saudi Arabia","Syria","Turkey","United Arab Emirates","Yemen","Bahrain"] },
+  { id: "europe", name: "Europe", color: "var(--g-europe)", countries: ["Albania","Austria","Belarus","Belgium","Bosnia and Herzegovina","Bulgaria","Croatia","Cyprus","Northern Cyprus","Czechia","Denmark","Estonia","Finland","France","Germany","Greece","Hungary","Iceland","Ireland","Italy","Kosovo","Latvia","Lithuania","Luxembourg","North Macedonia","Moldova","Montenegro","Netherlands","Norway","Poland","Portugal","Romania","Russia","Serbia","Slovakia","Slovenia","Spain","Sweden","Switzerland","Ukraine","United Kingdom","Malta","Greenland","Georgia","Armenia","Azerbaijan"] },
+  { id: "sca", name: "South & Central Asia", color: "var(--g-sca)", countries: ["India","Pakistan","Bangladesh","Sri Lanka","Nepal","Bhutan","Maldives","Afghanistan","Kazakhstan","Kyrgyzstan","Tajikistan","Turkmenistan","Uzbekistan"] },
+  { id: "eastasia", name: "East Asia", color: "var(--g-eastasia)", countries: ["China","Japan","South Korea","North Korea","Taiwan","Mongolia","Hong Kong","Macau"] },
+  { id: "sea", name: "Southeast Asia & Oceania", color: "var(--g-sea)", countries: ["Brunei","Cambodia","Indonesia","Laos","Malaysia","Myanmar","Philippines","Singapore","Thailand","Timor-Leste","Vietnam","Australia","New Zealand","Fiji","Papua New Guinea","Solomon Islands","Vanuatu","New Caledonia","Samoa","Tonga"] },
+  { id: "latam", name: "Latin America & Caribbean", color: "var(--g-latam)", countries: ["Argentina","Belize","Bolivia","Brazil","Chile","Colombia","Costa Rica","Cuba","Dominican Republic","Ecuador","El Salvador","Falkland Islands","Guatemala","Guyana","Haiti","Honduras","Jamaica","Mexico","Nicaragua","Panama","Paraguay","Peru","Puerto Rico","Suriname","Trinidad and Tobago","Uruguay","Venezuela","Bahamas","Barbados","Grenada","Saint Lucia"] },
+  { id: "na", name: "US & Canada", color: "var(--g-na)", countries: ["United States","Canada"] }
+];
+const GROUP_OF = new Map();
+GROUPS.forEach(g => g.countries.forEach(c => GROUP_OF.set(c, g.id)));
+const GROUP_BY_ID = new Map(GROUPS.map(g => [g.id, g]));
+GROUP_BY_ID.set("other", { id: "other", name: "Other", color: "var(--g-other)" });
+
 /* ---------- Helpers ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -333,6 +400,9 @@ const fmtDate = d => {
   if (!m) return d;
   return new Date(+m[1], +m[2] - 1, +(m[3] || 1)).toLocaleDateString(undefined, { month: "short", year: "numeric" });
 };
+const num = v => (v === null || v === undefined || v === "") ? NaN : +v;
+const hasCoords = p => Number.isFinite(num(p.lat)) && Number.isFinite(num(p.lng)) && Math.abs(num(p.lat)) <= 90 && Math.abs(num(p.lng)) <= 180;
+const wideLayout = () => matchMedia("(min-width: 861px)").matches;
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 /* ---------- State ---------- */
@@ -345,6 +415,7 @@ const S = {
   view: "detail",      // "detail" | "placeForm" | "regionForm"
   editingPlace: null, prefillOrigin: "",
   draft: null,         // region being edited: {slug, name, aliases, countries:Set, builtin, isNew}
+  viewMode: "globe", focusPlace: null,
   mode: "loading", canWrite: false, loaded: false, note: ""
 };
 
@@ -400,11 +471,17 @@ function buildRegions() {
   const out = [];
   for (const b of BUILTIN_REGIONS) {
     const o = docs.get(b.slug);
-    out.push(o ? { slug: b.slug, name: o.name || b.name, aliases: o.aliases || [], countries: o.countries || [], builtin: true, edited: true }
+    out.push(o ? { slug: b.slug, name: o.name || b.name, aliases: o.aliases || [], countries: o.countries || [], group: o.group, builtin: true, edited: true }
                : { ...b, builtin: true, edited: false });
     docs.delete(b.slug);
   }
-  for (const [id, d] of docs) out.push({ slug: id, name: d.name || id, aliases: d.aliases || [], countries: d.countries || [], builtin: false });
+  for (const [id, d] of docs) out.push({ slug: id, name: d.name || id, aliases: d.aliases || [], countries: d.countries || [], group: d.group, builtin: false });
+  for (const r of out) {
+    if (r.group && GROUP_BY_ID.has(r.group)) continue;
+    const count = new Map();
+    r.countries.forEach(c => { const g = GROUP_OF.get(c); if (g) count.set(g, (count.get(g) || 0) + 1); });
+    r.group = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "other";
+  }
   out.sort((a, b) => a.name.localeCompare(b.name));
   S.regions = out; S.regionBySlug = new Map(out.map(r => [r.slug, r]));
 }
@@ -442,12 +519,16 @@ function derive() {
     else if (v.via.some(x => x.p.status === "eaten")) v.status = "eaten-region";
     else if (v.direct.length || v.via.length) v.status = "want";
   }
+  for (const p of S.places) {
+    const r = resolve(p.origin);
+    p._group = !r ? "other" : r.kind === "country" ? (GROUP_OF.get(r.key) || "other") : (S.regionBySlug.get(r.key)?.group || "other");
+  }
   S.info = info; S.regionPlaces = rp; S.unplaced = unplaced;
 }
 
 function refresh() {
   if (!S.countries.length) { renderPanel(); return; }
-  buildRegions(); buildIndex(); derive(); renderTally(); styleGlobe(); renderPanel();
+  buildRegions(); buildIndex(); derive(); renderTally(); styleGlobe(); renderPanel(); renderMarkers();
 }
 
 /* ---------- Globe ---------- */
@@ -498,7 +579,7 @@ function tick(now) {
   } else if (Math.abs(vel[0]) + Math.abs(vel[1]) > 0.02) {
     rot[0] += vel[0]; rot[1] = clamp(rot[1] + vel[1], -85, 85); vel = [vel[0] * 0.93, vel[1] * 0.93]; changed = true;
   } else if (autoSpin && !document.hidden) { rot[0] += 0.06; changed = true; }
-  if (changed) draw();
+  if (changed && S.viewMode === "globe") draw();
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
@@ -593,13 +674,13 @@ function styleGlobe() {
   apply(landSel); apply(microSel);
   microSel.filter(d => S.sel?.key === d.key).raise();
   const hb = $("#hintBar");
-  if (S.view === "regionForm") { hb.hidden = false; hb.textContent = "Click countries to add or remove them from this region"; }
+  if (S.view === "regionForm" && S.viewMode === "globe") { hb.hidden = false; hb.textContent = "Click countries to add or remove them from this region"; }
   else hb.hidden = true;
 }
 
 /* ---------- Selection ---------- */
-function select(sel, fly = true) {
-  S.sel = sel; S.view = "detail"; S.draft = null;
+function select(sel, fly = true, opts = {}) {
+  S.sel = sel; S.view = "detail"; S.draft = null; S.focusPlace = opts.focus || null;
   if (sel?.type === "country") {
     const c = S.byKey.get(sel.key);
     if (c) { if (fly) flyTo(c.centroid); else stopMotion(); }
@@ -612,9 +693,134 @@ function select(sel, fly = true) {
       flyTo(center, clamp(1.2 / (spread * 2 + 0.15), 1, 4));
     }
   }
-  styleGlobe(); renderPanel();
+  styleGlobe(); renderPanel(); styleMarkers();
   $("#panel").scrollTop = 0;
+  if (S.viewMode === "map" && opts.fit !== false) fitToSelection();
 }
+
+/* ---------- Map ---------- */
+const CHICAGO = [41.88, -87.66];
+const inChicago = ([lat, lng]) => lat > 41.4 && lat < 42.5 && lng > -88.5 && lng < -87.2;
+let map = null, tiles = null, pinLayer = null, fittedOnce = false;
+const markers = new Map();
+function setTiles() {
+  if (!map || tiles) return;
+  tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+  }).addTo(map);
+}
+function ensureMap() {
+  if (map) return true;
+  if (typeof L === "undefined") { toast("The map couldn't load. Reload the page to try again."); return false; }
+  map = L.map("map", { worldCopyJump: true, zoomSnap: 0.5 }).setView(CHICAGO, 11);
+  map.attributionControl.setPrefix(false);
+  setTiles();
+  pinLayer = L.layerGroup().addTo(map);
+  new ResizeObserver(() => map.invalidateSize()).observe($("#map"));
+  renderMarkers();
+  return true;
+}
+function pinIcon(p, on) {
+  const c = (GROUP_BY_ID.get(p._group) || GROUP_BY_ID.get("other")).color, filled = p.status === "eaten";
+  const html = `<svg viewBox="0 0 28 36" width="28" height="36" aria-hidden="true"><path d="M14 1.6C7.2 1.6 1.8 6.9 1.8 13.6c0 8.9 12.2 20.8 12.2 20.8s12.2-11.9 12.2-20.8C26.2 6.9 20.8 1.6 14 1.6z" fill="${filled ? c : "var(--pin-hollow)"}" stroke="${filled ? "var(--pin-edge)" : c}" stroke-width="${filled ? 2 : 3.2}"/><circle cx="14" cy="13.5" r="${filled ? 4.2 : 3.6}" fill="${filled ? "var(--pin-edge)" : c}"/></svg>`;
+  return L.divIcon({ html, className: "pin" + (on ? "" : " off"), iconSize: [28, 36], iconAnchor: [14, 35], popupAnchor: [0, -32] });
+}
+function popupHtml(p) {
+  const g = GROUP_BY_ID.get(p._group) || GROUP_BY_ID.get("other");
+  const when = p.status === "eaten" ? (p.date ? "Eaten " + fmtDate(p.date) : "Eaten") : "Want to try";
+  const where = p.neighborhood || p.city;
+  return `<div class="pop"><strong><i class="gdot" style="background:${g.color};margin:0"></i>${esc(p.name)}</strong>
+    <span>${esc(originLabel(p))} · ${esc(when)}</span>
+    ${where ? `<span class="muted">${esc(where)}</span>` : ""}
+    ${p.address ? `<span class="muted">${esc(p.address)}</span>` : ""}
+    ${p.example ? `<span class="muted">Example place</span>` : ""}</div>`;
+}
+function activePlaceIds() {
+  if (!S.sel || S.view !== "detail") return null;
+  const ids = new Set();
+  if (S.sel.type === "country") {
+    const inf = S.info.get(S.sel.key);
+    inf?.direct.forEach(p => ids.add(p.id)); inf?.via.forEach(x => ids.add(x.p.id));
+  } else {
+    (S.regionPlaces.get(S.sel.key) || []).forEach(p => ids.add(p.id));
+    S.regionBySlug.get(S.sel.key)?.countries.forEach(k => S.info.get(k)?.direct.forEach(p => ids.add(p.id)));
+  }
+  return ids;
+}
+function renderMarkers() {
+  if (!map) return;
+  pinLayer.clearLayers(); markers.clear();
+  for (const p of S.places) {
+    if (!hasCoords(p)) continue;
+    const m = L.marker([num(p.lat), num(p.lng)], { icon: pinIcon(p, true), title: p.name, alt: p.name, riseOnHover: true });
+    m.bindPopup(() => popupHtml(p), { autoPanPadding: [24, 24] });
+    m.on("click", () => pinPicked(p));
+    m.addTo(pinLayer); markers.set(p.id, { m, p });
+  }
+  styleMarkers(); renderMapLegend();
+  if (S.viewMode === "map" && !fittedOnce && markers.size) fitToSelection();
+}
+function styleMarkers() {
+  if (!map) return;
+  const act = activePlaceIds();
+  for (const { m, p } of markers.values()) {
+    const on = !act || act.has(p.id);
+    m.setIcon(pinIcon(p, on)); m.setZIndexOffset(on ? 1000 : 0);
+  }
+}
+function renderMapLegend() {
+  const used = [...new Set(S.places.filter(hasCoords).map(p => p._group))];
+  const order = [...GROUPS.map(g => g.id), "other"];
+  used.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  $("#mapLegend").innerHTML = (used.length
+      ? used.map(id => { const g = GROUP_BY_ID.get(id); return `<span><i class="gdot" style="background:${g.color}"></i>${esc(g.name)}</span>`; }).join("")
+      : `<span>No places have a location yet</span>`)
+    + `<span><i class="gdot solid"></i>Eaten</span><span><i class="gdot hollow"></i>Want to try</span>`;
+}
+function fitToSelection() {
+  if (!map) return;
+  const act = activePlaceIds();
+  if (act && !act.size) return;
+  let pts = [...markers.values()].filter(x => !act || act.has(x.p.id)).map(x => [num(x.p.lat), num(x.p.lng)]);
+  if (!act && !pts.length) return;
+  if (!pts.length) { toast("None of these places has a location yet"); return; }
+  fittedOnce = true;
+  const chi = pts.filter(inChicago);
+  if (chi.length) pts = chi;
+  const o = { duration: reduced ? 0 : 0.8 };
+  if (pts.length === 1) map.flyTo(pts[0], Math.max(map.getZoom(), 14), o);
+  else map.flyToBounds(pts, { ...o, paddingTopLeft: [50, 50], paddingBottomRight: [50, 90], maxZoom: 14 });
+}
+function pinPicked(p) {
+  const r = resolve(p.origin);
+  if (r) select({ type: r.kind, key: r.key }, false, { fit: false, focus: p.id });
+  else { S.sel = null; S.focusPlace = p.id; renderPanel(); styleMarkers(); }
+  if (wideLayout()) panel.querySelector(".place.focus")?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+}
+function setViewMode(mode) {
+  if (mode !== "map") mode = "globe";
+  const isMap = mode === "map";
+  if (isMap && !ensureMapReady()) return;
+  const changed = S.viewMode !== mode;
+  S.viewMode = mode;
+  $("#globeWrap").hidden = isMap; $("#globeLegend").hidden = isMap; $("#globeZoom").hidden = isMap;
+  $("#map").hidden = !isMap; $("#mapLegend").hidden = !isMap;
+  $("#vt-globe").setAttribute("aria-selected", String(!isMap)); $("#vt-map").setAttribute("aria-selected", String(isMap));
+  hideTip(); styleGlobe();
+  if (isMap) { map.invalidateSize(); styleMarkers(); if (changed) fitToSelection(); }
+  else resize();
+  const want = isMap ? "#map" : "";
+  if (location.hash !== want) history.replaceState(null, "", isMap ? "#map" : location.pathname + location.search);
+}
+function ensureMapReady() {
+  $("#map").hidden = false;
+  const ok = ensureMap();
+  if (!ok) $("#map").hidden = true;
+  return ok;
+}
+document.querySelectorAll(".viewtoggle button").forEach(b => b.addEventListener("click", () => setViewMode(b.dataset.view)));
+window.addEventListener("hashchange", () => setViewMode(location.hash === "#map" ? "map" : "globe"));
 
 /* ---------- Header ---------- */
 function renderTally() {
@@ -638,15 +844,19 @@ function originLabel(p) {
 function placeCard(p, opts = {}) {
   const meta = [];
   if (opts.showOrigin) meta.push(`<span>${esc(originLabel(p))}</span>`);
-  if (p.city) meta.push(`<span>${esc(p.city)}</span>`);
+  if (p.neighborhood || p.city) meta.push(`<span>${esc(p.neighborhood || p.city)}</span>`);
   if (p.status === "eaten" && p.date) meta.push(`<span>Eaten ${esc(fmtDate(p.date))}</span>`);
   if (p.status === "want") meta.push(`<span>Want to try</span>`);
-  return `<article class="place ${p.status === "eaten" ? "eaten" : "want"}">
-    <div class="nm">${esc(p.name)}${p.example ? ` <span class="chip ex">Example</span>` : ""}</div>
+  const g = GROUP_BY_ID.get(p._group) || GROUP_BY_ID.get("other");
+  const acts = [];
+  if (hasCoords(p)) acts.push(`<button class="btn small ghost" data-act="show-on-map" data-id="${esc(p.id)}">Show on map</button>`);
+  if (S.canWrite) acts.push(`<button class="btn small ghost" data-act="edit-place" data-id="${esc(p.id)}">Edit</button>`,
+    `<button class="btn small ghost danger" data-act="delete-place" data-id="${esc(p.id)}">Delete</button>`);
+  return `<article class="place ${p.status === "eaten" ? "eaten" : "want"}${S.focusPlace === p.id ? " focus" : ""}">
+    <div class="nm"><i class="gdot" style="background:${g.color}" title="${esc(g.name)}"></i>${esc(p.name)}${p.example ? ` <span class="chip ex">Example</span>` : ""}</div>
     ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
     ${p.notes ? `<p class="notes">${esc(p.notes)}</p>` : ""}
-    ${S.canWrite ? `<div class="acts"><button class="btn small ghost" data-act="edit-place" data-id="${esc(p.id)}">Edit</button>
-      <button class="btn small ghost danger" data-act="delete-place" data-id="${esc(p.id)}">Delete</button></div>` : ""}
+    ${acts.length ? `<div class="acts">${acts.join("")}</div>` : ""}
   </article>`;
 }
 const byRecent = (a, b) => (b.status === "eaten") - (a.status === "eaten") || String(b.date || "").localeCompare(String(a.date || "")) || String(a.name).localeCompare(String(b.name));
@@ -860,7 +1070,15 @@ let pendingDelete = null;
 panel.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = b.dataset.act, key = b.dataset.key, id = b.dataset.id;
-  if (act === "home") { S.sel = null; S.view = "detail"; styleGlobe(); renderPanel(); }
+  if (act === "home") { S.sel = null; S.view = "detail"; S.focusPlace = null; styleGlobe(); renderPanel(); styleMarkers(); }
+  else if (act === "show-on-map") {
+    const p = S.places.find(x => x.id === id); if (!p || !hasCoords(p)) return;
+    S.focusPlace = id; setViewMode("map"); renderPanel();
+    if (!map) return;
+    map.setView([num(p.lat), num(p.lng)], Math.max(map.getZoom(), 15), { animate: !reduced });
+    setTimeout(() => markers.get(id)?.m.openPopup(), reduced ? 0 : 450);
+    if (!wideLayout()) $(".stage").scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  }
   else if (act === "select-country") select({ type: "country", key });
   else if (act === "select-region") select({ type: "region", key });
   else if (act === "open-origin") { const p = S.places.find(x => x.id === id); const r = p && resolve(p.origin); if (r) select({ type: r.kind, key: r.key }); }
@@ -920,6 +1138,7 @@ document.addEventListener("keydown", e => {
 
 renderPanel();
 loadWorld();
+if (location.hash === "#map") setViewMode("map");
 initStore();
 })();
 </script>
