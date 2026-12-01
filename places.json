@@ -1,11 +1,53 @@
 {
   "places": [
-    { "name": "Abyssinia Table", "origin": "Ethiopia", "status": "eaten", "city": "Chicago", "neighborhood": "Edgewater", "lat": 41.9905, "lng": -87.6603, "date": "2025-09-14", "dishes": ["Veggie combo", "Doro wat", "Tej"], "food": 4.5, "value": 5, "notes": "Shared the combo on injera. Easily fed two.", "example": true },
-    { "name": "Jollof Corner", "origin": "West African", "status": "eaten", "city": "Chicago", "neighborhood": "Rogers Park", "lat": 42.0098, "lng": -87.6681, "date": "2025-06-02", "dishes": ["Jollof rice", "Suya", "Fried plantain"], "food": 4, "value": 4, "example": true },
-    { "name": "Cedar & Za'atar", "origin": "Levantine", "status": "want", "city": "Chicago", "neighborhood": "Albany Park", "lat": 41.9683, "lng": -87.7168, "dishes": ["Manakish"], "notes": "Friend recommends the manakish.", "example": true },
-    { "name": "Pho Lantern", "origin": "Vietnamese", "status": "eaten", "city": "Chicago", "neighborhood": "Uptown", "lat": 41.9732, "lng": -87.6594, "date": "2024-12-10", "dishes": ["Pho tai", "Banh xeo"], "food": 3.5, "value": 4.5, "example": true },
-    { "name": "Oaxaca Mole House", "origin": "Mexico", "status": "want", "city": "Chicago", "neighborhood": "Pilsen", "lat": 41.8571, "lng": -87.6572, "example": true },
-    { "name": "Kimchi Garage", "origin": "Korean", "status": "eaten", "city": "Chicago", "neighborhood": "Logan Square", "lat": 41.9231, "lng": -87.7084, "date": "2025-03-21", "dishes": ["Kimchi jjigae", "Bulgogi"], "food": 5, "value": 3, "notes": "Pricey but the stew was the best I've had.", "example": true }
+    {
+      "name": "AJI", "origin": "Japanese", "status": "eaten", "date": "2026",
+      "dishes": ["Omakase"], "food": 10.0, "value": 8.5,
+      "city": "Chicago", "neighborhood": "Lakeview", "address": "3809 N Broadway, Chicago, IL 60613",
+      "lat": 41.9521368, "lng": -87.6497446, "website": "https://ajiomakase.com/"
+    },
+    {
+      "name": "Momotaro", "origin": "Japanese", "status": "eaten", "date": "2025",
+      "dishes": ["Dry aged tuna", "Salmon nigiri", "Big eye tuna nigiri"], "food": 9.5, "value": 7.0,
+      "city": "Chicago", "neighborhood": "West Loop", "address": "820 W Lake St, Chicago, IL 60607",
+      "lat": 41.8859058, "lng": -87.6484698, "website": "https://www.momotarochicago.com/"
+    },
+    {
+      "name": "Dear Margaret", "origin": "French", "status": "eaten", "date": "2024",
+      "dishes": ["Custom charcuterie spread", "Morel mushrooms", "Duck breast"], "food": 10.0, "value": 10.0,
+      "city": "Chicago", "neighborhood": "Lakeview", "address": "2965 N Lincoln Ave, Chicago, IL 60657",
+      "lat": 41.9358323, "lng": -87.6629549, "website": "https://www.dearmargaretchi.com/"
+    },
+    {
+      "name": "Asador Bastian", "origin": "Spanish", "status": "eaten", "date": "2024",
+      "dishes": ["Wagyu beef", "Jamón ibérico"], "food": 7.5, "value": 4.0,
+      "city": "Chicago", "neighborhood": "River North", "address": "214 W Erie St, Chicago, IL 60654",
+      "lat": 41.8940609, "lng": -87.6349573, "website": "https://www.asadorbastian.com/"
+    },
+    {
+      "name": "Little Madrid", "origin": "Spanish", "status": "eaten", "date": "2024",
+      "dishes": ["Euro bacon", "Jamón ibérico", "Ibérico croquettes", "Sangria", "Octopus"], "food": 7.5, "value": 8.0,
+      "city": "Chicago", "neighborhood": "Andersonville", "address": "5661 N Clark St, Chicago, IL 60660",
+      "lat": 41.9850895, "lng": -87.6689429, "website": "https://littlemadridtapascafe.com/"
+    },
+    {
+      "name": "Jinsei Motto", "origin": "Japanese", "status": "eaten", "date": "2023",
+      "dishes": ["Wagyu nigiri", "Uni nigiri", "Dragon roll"], "food": 9.0, "value": 7.5,
+      "city": "Chicago", "neighborhood": "West Loop", "address": "564 W Randolph St, Chicago, IL 60661",
+      "lat": 41.8846933, "lng": -87.6423192, "website": "https://www.jinseimotto.com/"
+    },
+    {
+      "name": "Ambar", "origin": "Balkan", "status": "eaten", "date": "2026",
+      "dishes": ["Salmon", "Kebab", "Mushroom pilaf"], "food": 7.0, "value": 10.0,
+      "city": "Chicago", "neighborhood": "River North", "address": "700 N Clark St, Chicago, IL 60654",
+      "lat": 41.8949906, "lng": -87.6314620, "website": "https://ambarrestaurant.com/chicago/"
+    },
+    {
+      "name": "Noon-O-Kabab", "origin": "Iranian", "status": "eaten", "date": "2026",
+      "dishes": ["Koubideh", "Pomegranate mushrooms", "Dolmeh", "Tahdig", "Fesenjan"], "food": 9.0, "value": 8.0,
+      "city": "Chicago", "neighborhood": "Albany Park", "address": "4661 N Kedzie Ave, Chicago, IL 60625",
+      "lat": 41.9665023, "lng": -87.7080609
+    }
   ],
   "regions": []
 }

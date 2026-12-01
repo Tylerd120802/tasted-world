@@ -223,6 +223,9 @@ textarea { min-height: 76px; resize: vertical; }
 .gdot.hollow { border: 2px solid var(--muted); }
 .place .nm .gdot { align-self: center; margin-right: 0; }
 .place.focus { box-shadow: 0 0 0 2px var(--ink); }
+a.btn { text-decoration: none; color: inherit; }
+.pop a { color: var(--focus); text-decoration: none; }
+.pop a:hover { text-decoration: underline; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-align: left; }
 .linkish:hover { text-decoration: underline; }
 
@@ -231,15 +234,12 @@ textarea { min-height: 76px; resize: vertical; }
 .scores { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .score { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--muted); white-space: nowrap; }
 .score .sl { min-width: 3.1em; text-transform: uppercase; letter-spacing: .07em; font-size: .64rem; font-weight: 600; }
-.pips { display: inline-flex; gap: 3px; }
-.pip { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-.pip.f { background: var(--ink); }
-.pip.h { background: linear-gradient(90deg, var(--ink) 50%, var(--line) 50%); }
-.score .sn { font-family: var(--f-mono); color: var(--ink); min-width: 1.9em; font-variant-numeric: tabular-nums; }
+.bar { display: inline-block; width: 52px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--ink); border-radius: 3px; }
+.score .sn { font-family: var(--f-mono); color: var(--ink); min-width: 2.4em; font-variant-numeric: tabular-nums; }
 .score.big { font-size: .9rem; gap: 10px; }
 .score.big .sl { font-size: .7rem; min-width: 3.6em; }
-.score.big .pip { width: 13px; height: 13px; }
-.score.big .pips { gap: 4px; }
+.score.big .bar { width: 140px; height: 9px; border-radius: 5px; }
 .had { font-size: .84rem; color: var(--muted); }
 .dishes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 3px; }
 
@@ -455,17 +455,19 @@ const fmtDate = d => {
 };
 const num = v => (v === null || v === undefined || v === "") ? NaN : +v;
 const hasCoords = p => Number.isFinite(num(p.lat)) && Number.isFinite(num(p.lng)) && Math.abs(num(p.lat)) <= 90 && Math.abs(num(p.lng)) <= 180;
-const rating = v => { const n = num(v); return Number.isFinite(n) && n > 0 ? clamp(Math.round(n * 2) / 2, 0.5, 5) : null; };
+const RATING_MAX = 10;
+const rating = v => { const n = num(v); return Number.isFinite(n) && n > 0 ? clamp(Math.round(n * 2) / 2, 0.5, RATING_MAX) : null; };
 const foodOf = p => p.status === "eaten" ? rating(p.food) : null;
 const valueOf = p => p.status === "eaten" ? rating(p.value) : null;
 const dishesOf = p => Array.isArray(p.dishes) ? p.dishes.map(d => String(d).trim()).filter(Boolean)
   : (typeof p.dishes === "string" && p.dishes.trim() ? p.dishes.split(/\s*[,;]\s*/).filter(Boolean) : []);
-const fmtR = v => (v % 1 ? v.toFixed(1) : String(v));
+const siteOf = p => { const u = String(p.website || "").trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : null; };
+const siteLabel = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return "Website"; } };
+const extLink = (u, cls, text) => `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text)} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>`;
+const fmtR = v => v.toFixed(1);
 function scoreHtml(label, v, big = false) {
   if (v == null) return "";
-  let pipsH = "";
-  for (let i = 1; i <= 5; i++) pipsH += `<i class="pip ${v >= i ? "f" : v >= i - 0.5 ? "h" : ""}"></i>`;
-  return `<span class="score ${label.toLowerCase()}${big ? " big" : ""}"><span class="sl" aria-hidden="true">${label}</span><span class="pips" aria-hidden="true">${pipsH}</span><span class="sn" aria-hidden="true">${fmtR(v)}</span><span class="sr-only">${label} ${fmtR(v)} out of 5</span></span>`;
+  return `<span class="score ${label.toLowerCase()}${big ? " big" : ""}"><span class="sl" aria-hidden="true">${label}</span><span class="bar" aria-hidden="true"><span style="width:${(v / RATING_MAX) * 100}%"></span></span><span class="sn" aria-hidden="true">${fmtR(v)}</span><span class="sr-only">${label} ${fmtR(v)} out of ${RATING_MAX}</span></span>`;
 }
 function scoresHtml(p, big = false) {
   const f = foodOf(p), v = valueOf(p);
@@ -804,6 +806,7 @@ function popupHtml(p) {
     ${where ? `<span class="muted">${esc(where)}</span>` : ""}
     ${scoresHtml(p)}
     ${p.address ? `<span class="muted">${esc(p.address)}</span>` : ""}
+    ${siteOf(p) ? extLink(siteOf(p), "", siteLabel(siteOf(p))) : ""}
     ${p.example ? `<span class="muted">Example place</span>` : ""}</div>`;
 }
 function activePlaceIds() {
@@ -912,7 +915,7 @@ function renderList() {
       <span class="lv-main">
         <span class="lv-name"><i class="gdot" style="background:${g.color};margin:0" title="${esc(g.name)}"></i>${esc(p.name)}${p.example ? ` <span class="chip ex">Example</span>` : ""}</span>
         <span class="lv-sub">${sub.map(esc).join(" · ")}</span>
-        ${ds.length ? `<span class="lv-had">Had ${ds.map(esc).join(", ")}</span>` : ""}
+        ${ds.length ? `<span class="lv-had">Had: ${ds.map(esc).join(", ")}</span>` : ""}
       </span>
       <span class="lv-scores">${scoreHtml("Food", foodOf(p))}${scoreHtml("Value", valueOf(p))}</span>
     </button>`;
@@ -977,13 +980,14 @@ function placeCard(p, opts = {}) {
   const g = GROUP_BY_ID.get(p._group) || GROUP_BY_ID.get("other");
   const acts = [];
   if (hasCoords(p)) acts.push(`<button class="btn small ghost" data-act="show-on-map" data-id="${esc(p.id)}">Show on map</button>`);
+  if (siteOf(p)) acts.push(extLink(siteOf(p), "btn small ghost", "Website"));
   if (S.canWrite) acts.push(`<button class="btn small ghost" data-act="edit-place" data-id="${esc(p.id)}">Edit</button>`,
     `<button class="btn small ghost danger" data-act="delete-place" data-id="${esc(p.id)}">Delete</button>`);
   return `<article class="place ${p.status === "eaten" ? "eaten" : "want"}${S.focusPlace === p.id ? " focus" : ""}">
     <div class="nm"><i class="gdot" style="background:${g.color}" title="${esc(g.name)}"></i><button type="button" class="linkish" data-act="open-place" data-id="${esc(p.id)}">${esc(p.name)}</button>${p.example ? ` <span class="chip ex">Example</span>` : ""}</div>
     ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
     ${scoresHtml(p)}
-    ${dishesOf(p).length ? `<p class="had">Had ${dishesOf(p).map(esc).join(", ")}</p>` : ""}
+    ${dishesOf(p).length ? `<p class="had">Had: ${dishesOf(p).map(esc).join(", ")}</p>` : ""}
     ${p.notes ? `<p class="notes">${esc(p.notes)}</p>` : ""}
     ${acts.length ? `<div class="acts">${acts.join("")}</div>` : ""}
   </article>`;
@@ -1025,6 +1029,7 @@ function renderPlace(id) {
     ${p.notes ? `<section><h3>Notes</h3><p>${esc(p.notes)}</p></section>` : ""}
     ${p.address ? `<section><h3>Address</h3><p class="small">${esc(p.address)}</p></section>` : ""}
     <div class="btnrow">
+      ${siteOf(p) ? extLink(siteOf(p), "btn", siteLabel(siteOf(p))) : ""}
       ${hasCoords(p) ? `<button class="btn" data-act="show-on-map" data-id="${esc(p.id)}">Show on map</button>` : ""}
       ${r ? `<button class="btn" data-act="select-${r.kind}" data-key="${esc(r.key)}">All ${esc(originLabel(p))} places</button>` : ""}
     </div>`;
