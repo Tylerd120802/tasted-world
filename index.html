@@ -683,11 +683,25 @@ function flyTo(lonlat, z) {
 svg.call(d3.drag().clickDistance(5)
   .on("start", () => { stopMotion(); wrap.classList.add("grabbing"); hideTip(); })
   .on("drag", e => {
+    if (pinch) return;
     const k = 57 / projection.scale();
     rot[0] += e.dx * k; rot[1] = clamp(rot[1] - e.dy * k, -85, 85);
     vel = [e.dx * k, -e.dy * k]; draw();
   })
   .on("end", () => { wrap.classList.remove("grabbing"); if (reduced) vel = [0, 0]; }));
+// Two-finger pinch zooms on touch screens. Capture phase, because d3.drag stops touch events from bubbling.
+let pinch = null;
+const touchGap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+wrap.addEventListener("touchstart", e => {
+  if (e.touches.length === 2) { stopMotion(); hideTip(); pinch = { d0: touchGap(e.touches) || 1, z0: zoom }; }
+}, { capture: true, passive: true });
+wrap.addEventListener("touchmove", e => {
+  if (!pinch || e.touches.length < 2) return;
+  zoom = clamp(pinch.z0 * touchGap(e.touches) / pinch.d0, 0.8, 8); vel = [0, 0]; draw();
+}, { capture: true, passive: true });
+const endPinch = e => { if (pinch && e.touches.length < 2) { pinch = null; vel = [0, 0]; } };
+wrap.addEventListener("touchend", endPinch, { capture: true, passive: true });
+wrap.addEventListener("touchcancel", endPinch, { capture: true, passive: true });
 wrap.addEventListener("wheel", e => { e.preventDefault(); stopMotion(); zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0015), 0.8, 8); draw(); }, { passive: false });
 $("#zoomIn").onclick = () => { stopMotion(); zoom = clamp(zoom * 1.4, 0.8, 8); draw(); };
 $("#zoomOut").onclick = () => { stopMotion(); zoom = clamp(zoom / 1.4, 0.8, 8); draw(); };
