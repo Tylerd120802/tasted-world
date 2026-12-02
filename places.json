@@ -105,7 +105,11 @@
     {"name": "Mama's African Kitchen", "origin": "Congolese", "status": "want", "city": "Chicago", "neighborhood": "Rogers Park", "address": "6606 N Sheridan Rd, Chicago, IL 60626", "lat": 42.0028402, "lng": -87.6613034},
     {"name": "Don Pablo's", "origin": "Chilean", "status": "want", "city": "Glenview", "neighborhood": "Glenview", "address": "1210 Waukegan Rd, Glenview, IL 60025", "lat": 42.0765333, "lng": -87.7987467, "website": "https://www.donpablosempanadas.com/"},
     {"name": "Nando's", "origin": "South African", "status": "want", "city": "Chicago", "neighborhood": "West Loop", "address": "953 W Randolph St, Chicago, IL 60607", "lat": 41.8841155, "lng": -87.6517618, "website": "https://www.nandosperiperi.com/restaurants/chicago-west-loop"},
-    {"name": "Cadinho Bakery & Cafe", "origin": "Portuguese", "status": "want", "city": "Chicago", "neighborhood": "McKinley Park", "address": "3483 S Archer Ave, Chicago, IL 60608", "lat": 41.8305205, "lng": -87.6771129, "dishes": ["Pastel de nata"], "website": "https://cadinhobakery.com/"}
+    {"name": "Cadinho Bakery & Cafe", "origin": "Portuguese", "status": "want", "city": "Chicago", "neighborhood": "McKinley Park", "address": "3483 S Archer Ave, Chicago, IL 60608", "lat": 41.8305205, "lng": -87.6771129, "dishes": ["Pastel de nata"], "website": "https://cadinhobakery.com/"},
+    {"name": "Garuda", "origin": "Indonesian", "status": "want", "city": "Chicago", "neighborhood": "Uptown", "address": "1046 1/2 W Argyle St, Chicago, IL 60640", "lat": 41.97335, "lng": -87.6567, "website": "https://www.garudachicago.com/"},
+    {"name": "Rendang Republic", "origin": "Indonesian", "status": "want", "city": "Chicago", "neighborhood": "Lakeview", "address": "3355 N Clark St, Chicago, IL 60657", "lat": 41.9432706, "lng": -87.652997, "website": "https://www.rendangrepublic.com/"},
+    {"name": "Mogadishu", "origin": "Somali", "status": "want", "city": "Chicago", "neighborhood": "River North", "address": "931 N Orleans St, Chicago, IL 60610", "lat": 41.8998396, "lng": -87.63707},
+    {"name": "Bulsho", "origin": "Somali", "status": "want", "city": "Chicago", "neighborhood": "River North", "address": "211 W Walton St, Chicago, IL 60610", "lat": 41.8995374, "lng": -87.6349126, "website": "https://bulshorestaurant.com/"}
   ],
   "regions": [
     {"id": "kurdish", "name": "Kurdish", "aliases": ["Kurdistan"], "countries": ["Iraq", "Turkey", "Iran", "Syria"]},
