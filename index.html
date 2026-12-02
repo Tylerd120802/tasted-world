@@ -22,11 +22,11 @@
   --ink: #15232a;
   --muted: #5a6b72;
   --line: #d2dcdf;
-  --ocean: #dde5e8;
-  --ocean-rim: #b9c7cc;
-  --grat: rgba(21, 35, 42, .07);
-  --land: #e9ede8;
-  --land-line: #b3c2c5;
+  --ocean: #183451;
+  --ocean-rim: #2e5070;
+  --grat: rgba(255, 255, 255, .06);
+  --land: #cdd6d9;
+  --land-line: #8c9ea5;
   --eaten: #2b9348;
   --eaten-soft: #a3d9b1;
   --want: #1c5fc4;
@@ -90,19 +90,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 /* Globe */
 .stage { isolation: isolate; position: relative; min-height: 0; min-width: 0; border-radius: 18px; overflow: hidden;
-  --sky: radial-gradient(110% 85% at 50% 45%, #18304d 0%, #0c1829 55%, #060b14 100%);
-  --stars:
-    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 52%),
-    radial-gradient(1px 1px at 37% 72%, rgba(255,255,255,.7) 50%, transparent 52%),
-    radial-gradient(1.4px 1.4px at 68% 26%, rgba(255,255,255,.85) 50%, transparent 52%),
-    radial-gradient(1px 1px at 84% 64%, rgba(255,255,255,.6) 50%, transparent 52%),
-    radial-gradient(1px 1px at 22% 88%, rgba(200,220,255,.7) 50%, transparent 52%),
-    radial-gradient(1.6px 1.6px at 55% 8%, rgba(255,255,255,.75) 50%, transparent 52%),
-    radial-gradient(1px 1px at 92% 12%, rgba(200,220,255,.8) 50%, transparent 52%),
-    radial-gradient(1px 1px at 6% 52%, rgba(255,255,255,.6) 50%, transparent 52%);
-  background: var(--stars), var(--stars), var(--sky);
-  background-size: 230px 230px, 370px 370px, 100% 100%;
-  background-position: 0 0, 90px 140px, 0 0; }
+  background: radial-gradient(110% 85% at 50% 45%, #17304c 0%, #0b1727 55%, #050a12 100%); }
+#stars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#stars circle { fill: #fff; }
 .ocean { filter: drop-shadow(0 0 22px rgba(120, 170, 255, .35)); }
 .hint-bar { box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
 #globeWrap { position: absolute; inset: 0; cursor: grab; touch-action: none; }
@@ -322,6 +312,7 @@ a.btn { text-decoration: none; color: inherit; }
   </header>
 
   <section class="stage" aria-label="Globe, map and list">
+    <svg id="stars" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"></svg>
     <div id="globeWrap">
       <svg id="globe" role="img" aria-label="Spinnable globe. Drag to spin, click a country to see its status."></svg>
     </div>
@@ -619,6 +610,16 @@ function refresh() {
 /* ---------- Globe ---------- */
 const wrap = $("#globeWrap");
 const svg = d3.select("#globe");
+{ // Scatter stars once, with a fixed seed so they don't jump between visits
+  let seed = 20261201;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const stars = [];
+  for (let i = 0; i < 220; i++) {
+    const big = rnd() < 0.08;
+    stars.push(`<circle cx="${(rnd() * 1000).toFixed(1)}" cy="${(rnd() * 1000).toFixed(1)}" r="${(big ? 1.4 + rnd() * 0.8 : 0.5 + rnd() * 0.7).toFixed(2)}" opacity="${(big ? 0.75 + rnd() * 0.25 : 0.25 + rnd() * 0.5).toFixed(2)}"/>`);
+  }
+  document.getElementById("stars").innerHTML = stars.join("");
+}
 const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
 const geoPath = d3.geoPath(projection);
 const graticule = d3.geoGraticule10();
@@ -891,7 +892,7 @@ function setViewMode(mode) {
   if (isMap && !ensureMapReady()) return;
   const changed = S.viewMode !== mode;
   S.viewMode = mode;
-  $("#globeWrap").hidden = !isGlobe; $("#globeLegend").hidden = !isGlobe; $("#globeZoom").hidden = !isGlobe;
+  $("#globeWrap").hidden = !isGlobe; $("#stars").style.display = isGlobe ? "" : "none"; $("#globeLegend").hidden = !isGlobe; $("#globeZoom").hidden = !isGlobe;
   $("#map").hidden = !isMap; $("#mapLegend").hidden = !isMap;
   $("#listView").hidden = !isList; $(".stage").classList.toggle("listmode", isList);
   for (const m of ["globe", "map", "list"]) $("#vt-" + m).setAttribute("aria-selected", String(m === mode));
