@@ -102,7 +102,9 @@
     {"name": "Royal Africana Lounge", "origin": "Cameroonian", "status": "want", "city": "Chicago", "neighborhood": "Edgewater", "address": "5973 N Clark St, Chicago, IL 60660", "lat": 41.9904402, "lng": -87.6697339},
     {"name": "Cafe Prague", "origin": "Czech", "status": "want", "city": "Chicago", "neighborhood": "Dunning", "address": "6710 W Belmont Ave, Chicago, IL 60634", "lat": 41.9383511, "lng": -87.7938811, "website": "https://www.cafepraguechicago.com/"},
     {"name": "Westchester Inn", "origin": "Czech", "status": "want", "city": "Westchester", "neighborhood": "Westchester", "address": "3069 Wolf Rd, Westchester, IL 60154", "lat": 41.8349717, "lng": -87.8977831, "website": "https://westchesterinn.net/"},
-    {"name": "Mama's African Kitchen", "origin": "Congolese", "status": "want", "city": "Chicago", "neighborhood": "Rogers Park", "address": "6606 N Sheridan Rd, Chicago, IL 60626", "lat": 42.0028402, "lng": -87.6613034}
+    {"name": "Mama's African Kitchen", "origin": "Congolese", "status": "want", "city": "Chicago", "neighborhood": "Rogers Park", "address": "6606 N Sheridan Rd, Chicago, IL 60626", "lat": 42.0028402, "lng": -87.6613034},
+    {"name": "Don Pablo's", "origin": "Chilean", "status": "want", "city": "Glenview", "neighborhood": "Glenview", "address": "1210 Waukegan Rd, Glenview, IL 60025", "lat": 42.0765333, "lng": -87.7987467, "website": "https://www.donpablosempanadas.com/"},
+    {"name": "Nando's", "origin": "South African", "status": "want", "city": "Chicago", "neighborhood": "West Loop", "address": "953 W Randolph St, Chicago, IL 60607", "lat": 41.8841155, "lng": -87.6517618, "website": "https://www.nandosperiperi.com/restaurants/chicago-west-loop"}
   ],
   "regions": [
     {"id": "kurdish", "name": "Kurdish", "aliases": ["Kurdistan"], "countries": ["Iraq", "Turkey", "Iran", "Syria"]},
