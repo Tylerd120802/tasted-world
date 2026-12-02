@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tasted World</title>
+<title>Eating the World in Chicago</title>
 <meta name="description" content="A spinnable globe of the restaurants I've eaten at, mapped by where the food comes from.">
-<meta property="og:title" content="Tasted World">
+<meta property="og:title" content="Eating the World in Chicago">
 <meta property="og:description" content="A spinnable globe of the restaurants I've eaten at, mapped by where the food comes from.">
 <meta name="theme-color" content="#edf1f2">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23cadde4' stroke='%2315232a' stroke-width='2'/%3E%3Cpath d='M9 11c3-2 6 1 8 0s3-3 6-1c1 3-2 5-1 8s-1 6-4 6c-1-3-4-3-5-6s-5-3-4-7z' fill='%23e2560f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23cadde4' stroke='%2315232a' stroke-width='2'/%3E%3Cpath d='M9 11c3-2 6 1 8 0s3-3 6-1c1 3-2 5-1 8s-1 6-4 6c-1-3-4-3-5-6s-5-3-4-7z' fill='%232e9e4f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* Layout: one-screen atlas. The globe owns the left field; a passport-style panel on the right reads out the picked country. Stacks on phones. */
@@ -22,45 +22,45 @@
   --ink: #15232a;
   --muted: #5a6b72;
   --line: #d2dcdf;
-  --ocean: #cadde4;
-  --ocean-rim: #a9c2cb;
+  --ocean: #dde5e8;
+  --ocean-rim: #b9c7cc;
   --grat: rgba(21, 35, 42, .07);
   --land: #e9ede8;
   --land-line: #b3c2c5;
-  --eaten: #e2560f;
-  --eaten-soft: #f4b18a;
-  --want: #17786f;
-  --want-soft: #b8dcd6;
+  --eaten: #2b9348;
+  --eaten-soft: #a3d9b1;
+  --want: #1c5fc4;
+  --want-soft: #7eaef0;
   --focus: #1b5fd1;
   --danger: #b42318;
   --shadow: 0 1px 2px rgba(21,35,42,.06), 0 8px 24px rgba(21,35,42,.07);
   --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --f-label: "Manrope", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e1518; --surface: #162126; --surface-2: #1b282e; --ink: #e5eef0; --muted: #8fa2a9; --line: #2a3a41;
-    --ocean: #11303b; --ocean-rim: #24505f; --grat: rgba(229, 238, 240, .06); --land: #2b3b41; --land-line: #4a5f66;
-    --eaten: #ff7a35; --eaten-soft: #93502e; --want: #3fbcad; --want-soft: #1f5550; --focus: #7aa7ff; --danger: #ff8a7a;
+    --ocean: #12212e; --ocean-rim: #2c4458; --grat: rgba(229, 238, 240, .06); --land: #2b3b41; --land-line: #4a5f66;
+    --eaten: #4cc46c; --eaten-soft: #2c6b40; --want: #6ea8ff; --want-soft: #2f5fa8; --focus: #7aa7ff; --danger: #ff8a7a;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e1518; --surface: #162126; --surface-2: #1b282e; --ink: #e5eef0; --muted: #8fa2a9; --line: #2a3a41;
-  --ocean: #11303b; --ocean-rim: #24505f; --grat: rgba(229, 238, 240, .06); --land: #2b3b41; --land-line: #4a5f66;
-  --eaten: #ff7a35; --eaten-soft: #93502e; --want: #3fbcad; --want-soft: #1f5550; --focus: #7aa7ff; --danger: #ff8a7a;
+  --ocean: #12212e; --ocean-rim: #2c4458; --grat: rgba(229, 238, 240, .06); --land: #2b3b41; --land-line: #4a5f66;
+  --eaten: #4cc46c; --eaten-soft: #2c6b40; --want: #6ea8ff; --want-soft: #2f5fa8; --focus: #7aa7ff; --danger: #ff8a7a;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
   color-scheme: dark;
 }
 
 /* World-region colours for map pins */
-:root { --tile-filter: grayscale(.9) contrast(.92) brightness(1.04); --g-africa: #d06a0a; --g-mena: #a88200; --g-europe: #2f5fd0; --g-sca: #c2378f; --g-eastasia: #d62828; --g-sea: #23964a; --g-latam: #7b3fc4; --g-na: #138fae; --g-other: #7a8a90; --pin-edge: #ffffff; --pin-hollow: #ffffff; }
+:root { --tile-filter: grayscale(.9) contrast(.92) brightness(1.04); --g-africa: #8a5a2e; --g-mena: #a88200; --g-europe: #2f5fd0; --g-sca: #c2378f; --g-eastasia: #d62828; --g-sea: #23964a; --g-latam: #7b3fc4; --g-na: #138fae; --g-other: #7a8a90; --pin-edge: #ffffff; --pin-hollow: #ffffff; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --tile-filter: invert(1) hue-rotate(180deg) grayscale(.9) brightness(.82) contrast(.88); --g-africa: #f08a2a; --g-mena: #d7b13a; --g-europe: #7098ff; --g-sca: #e765b3; --g-eastasia: #ff6161; --g-sea: #4cc777; --g-latam: #a77bf0; --g-na: #3fc0dc; --g-other: #8fa2a9; --pin-edge: #0e1518; --pin-hollow: #162126; }
+  :root:not([data-theme="light"]) { --tile-filter: invert(1) hue-rotate(180deg) grayscale(.9) brightness(.82) contrast(.88); --g-africa: #c4966a; --g-mena: #d7b13a; --g-europe: #7098ff; --g-sca: #e765b3; --g-eastasia: #ff6161; --g-sea: #4cc777; --g-latam: #a77bf0; --g-na: #3fc0dc; --g-other: #8fa2a9; --pin-edge: #0e1518; --pin-hollow: #162126; }
 }
-:root[data-theme="dark"] { --tile-filter: invert(1) hue-rotate(180deg) grayscale(.9) brightness(.82) contrast(.88); --g-africa: #f08a2a; --g-mena: #d7b13a; --g-europe: #7098ff; --g-sca: #e765b3; --g-eastasia: #ff6161; --g-sea: #4cc777; --g-latam: #a77bf0; --g-na: #3fc0dc; --g-other: #8fa2a9; --pin-edge: #0e1518; --pin-hollow: #162126; }
+:root[data-theme="dark"] { --tile-filter: invert(1) hue-rotate(180deg) grayscale(.9) brightness(.82) contrast(.88); --g-africa: #c4966a; --g-mena: #d7b13a; --g-europe: #7098ff; --g-sca: #e765b3; --g-eastasia: #ff6161; --g-sea: #4cc777; --g-latam: #a77bf0; --g-na: #3fc0dc; --g-other: #8fa2a9; --pin-edge: #0e1518; --pin-hollow: #162126; }
 
 [hidden] { display: none !important; }
 html, body { height: 100%; }
@@ -81,8 +81,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding-bottom: 12px; }
 .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 .brand h1 { font-family: var(--f-display); font-weight: 700; font-size: 1.65rem; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
-.tally { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; gap: 14px; flex-wrap: wrap; }
-.tally b { color: var(--ink); font-weight: 500; }
+.tally { font-family: var(--f-label); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; gap: 14px; flex-wrap: wrap; }
+.tally b { color: var(--ink); font-weight: 700; }
 .tally .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .find { margin-left: auto; position: relative; min-width: 0; flex: 0 1 300px; }
 .find input[type=search] { width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
@@ -90,7 +90,21 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 /* Globe */
 .stage { isolation: isolate; position: relative; min-height: 0; min-width: 0; border-radius: 18px; overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 45%, var(--surface-2), var(--bg) 70%); }
+  --sky: radial-gradient(110% 85% at 50% 45%, #18304d 0%, #0c1829 55%, #060b14 100%);
+  --stars:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 52%),
+    radial-gradient(1px 1px at 37% 72%, rgba(255,255,255,.7) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 68% 26%, rgba(255,255,255,.85) 50%, transparent 52%),
+    radial-gradient(1px 1px at 84% 64%, rgba(255,255,255,.6) 50%, transparent 52%),
+    radial-gradient(1px 1px at 22% 88%, rgba(200,220,255,.7) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 55% 8%, rgba(255,255,255,.75) 50%, transparent 52%),
+    radial-gradient(1px 1px at 92% 12%, rgba(200,220,255,.8) 50%, transparent 52%),
+    radial-gradient(1px 1px at 6% 52%, rgba(255,255,255,.6) 50%, transparent 52%);
+  background: var(--stars), var(--stars), var(--sky);
+  background-size: 230px 230px, 370px 370px, 100% 100%;
+  background-position: 0 0, 90px 140px, 0 0; }
+.ocean { filter: drop-shadow(0 0 22px rgba(120, 170, 255, .35)); }
+.hint-bar { box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
 #globeWrap { position: absolute; inset: 0; cursor: grab; touch-action: none; }
 #globeWrap.grabbing { cursor: grabbing; }
 #globe { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
@@ -130,13 +144,13 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .panel p { margin: 0; }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
-.mono { font-family: var(--f-mono); font-size: .76rem; letter-spacing: .02em; }
+.mono { font-family: var(--f-label); font-size: .76rem; letter-spacing: .02em; }
 .back { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: var(--muted); cursor: pointer; font-size: .85rem; display: inline-flex; gap: 6px; align-items: center; }
 .back:hover { color: var(--ink); }
 .headrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .headrow > div { min-width: 0; }
 
-.stamp { flex: none; font-family: var(--f-mono); font-size: .7rem; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; text-align: center; padding: 6px 10px; border: 2px solid currentColor; border-radius: 6px; transform: rotate(-4deg); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px currentColor; line-height: 1.3; }
+.stamp { flex: none; font-family: var(--f-label); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; text-align: center; padding: 6px 10px; border: 2px solid currentColor; border-radius: 6px; transform: rotate(-4deg); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px currentColor; line-height: 1.3; }
 .stamp small { display: block; font-size: .62rem; letter-spacing: .08em; opacity: .85; }
 .stamp.eaten { color: var(--eaten); }
 .stamp.eaten-region { color: color-mix(in srgb, var(--eaten) 75%, var(--muted)); }
@@ -155,7 +169,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button.chip { cursor: pointer; }
 button.chip:hover { border-color: var(--ink); }
 .chip.ex { background: transparent; border-style: dashed; color: var(--muted); }
-.chip .n { font-family: var(--f-mono); color: var(--muted); font-size: .7rem; }
+.chip .n { font-family: var(--f-label); color: var(--muted); font-size: .7rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .rowlink { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 0; cursor: pointer; }
 .rowlink:hover .t { text-decoration: underline; }
@@ -236,7 +250,7 @@ a.btn { text-decoration: none; color: inherit; }
 .score .sl { min-width: 3.1em; text-transform: uppercase; letter-spacing: .07em; font-size: .64rem; font-weight: 600; }
 .bar { display: inline-block; width: 52px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--ink); border-radius: 3px; }
-.score .sn { font-family: var(--f-mono); color: var(--ink); min-width: 2.4em; font-variant-numeric: tabular-nums; }
+.score .sn { font-family: var(--f-label); color: var(--ink); min-width: 2.4em; font-variant-numeric: tabular-nums; }
 .score.big { font-size: .9rem; gap: 10px; }
 .score.big .sl { font-size: .7rem; min-width: 3.6em; }
 .score.big .bar { width: 140px; height: 9px; border-radius: 5px; }
@@ -252,13 +266,13 @@ a.btn { text-decoration: none; color: inherit; }
 .segs button { border: 0; background: none; padding: 4px 10px; border-radius: 7px; font-size: .82rem; cursor: pointer; color: var(--muted); font-weight: 500; }
 .segs button:hover { color: var(--ink); }
 .segs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
-.lv-count { margin-left: auto; font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
+.lv-count { margin-left: auto; font-family: var(--f-label); font-size: .75rem; color: var(--muted); }
 .lv-rows { display: flex; flex-direction: column; }
 .lv-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; text-align: left; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 8px; cursor: pointer; }
 .lv-rows.ranked .lv-row { grid-template-columns: 2em minmax(0, 1fr) auto; }
 .lv-row:hover { background: var(--surface-2); }
 .lv-row.focus { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--ink); }
-.lv-rank { font-family: var(--f-mono); color: var(--muted); font-size: .82rem; text-align: right; font-variant-numeric: tabular-nums; }
+.lv-rank { font-family: var(--f-label); color: var(--muted); font-size: .82rem; text-align: right; font-variant-numeric: tabular-nums; }
 .lv-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .lv-name { font-weight: 600; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .lv-sub, .lv-had { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
@@ -293,7 +307,7 @@ a.btn { text-decoration: none; color: inherit; }
 <div class="app">
   <header class="top">
     <div class="brand">
-      <h1>Tasted World</h1>
+      <h1>Eating the World in Chicago</h1>
       <div class="tally" id="tally" aria-live="polite"></div>
     </div>
     <div class="viewtoggle" role="tablist" aria-label="View">

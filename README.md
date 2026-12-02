@@ -1,4 +1,4 @@
-# Tasted World
+# Eating the World in Chicago
 
 A spinnable globe of the restaurants I've eaten at, mapped by where the food comes from.
 
