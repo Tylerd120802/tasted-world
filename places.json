@@ -91,7 +91,18 @@
     {"name": "Xi'an Cuisine", "origin": "Chinese", "status": "want", "city": "Chicago", "neighborhood": "Chinatown", "address": "225 W Cermak Rd, Chicago, IL 60616", "lat": 41.8526469, "lng": -87.6330884, "website": "https://www.xiancuisinechicago.com/"},
     {"name": "Yassa African Restaurant", "origin": "West African", "status": "want", "city": "Chicago", "neighborhood": "Bronzeville", "address": "3511 S King Dr, Chicago, IL 60653", "lat": 41.8305093, "lng": -87.6167792, "website": "https://yassaafricanrestaurant.com/"},
     {"name": "Cedars Mediterranean Kitchen", "origin": "Palestinian", "status": "want", "city": "Chicago", "neighborhood": "Hyde Park", "address": "1206 E 53rd St, Chicago, IL 60615", "lat": 41.7999989, "lng": -87.5961219, "website": "https://www.eatcedars.com/"},
-    {"name": "Shahirizada", "origin": "Uzbek", "status": "want", "city": "Naperville", "neighborhood": "Naperville", "address": "3124 IL-59, Naperville, IL 60564", "lat": 41.7073479, "lng": -88.2040737}
+    {"name": "Shahirizada", "origin": "Uzbek", "status": "want", "city": "Naperville", "neighborhood": "Naperville", "address": "3124 IL-59, Naperville, IL 60564", "lat": 41.7073479, "lng": -88.2040737},
+    {"name": "Zebda", "origin": "Algerian", "status": "want", "city": "Chicago", "neighborhood": "Irving Park", "address": "4344 N Elston Ave, Chicago, IL 60641", "lat": 41.9596897, "lng": -87.7281057},
+    {"name": "Andies", "origin": "Tunisian", "status": "want", "city": "Chicago", "neighborhood": "Andersonville", "address": "5253 N Clark St, Chicago, IL 60640", "lat": 41.9777274, "lng": -87.6680823, "notes": "Mediterranean menu; on the list for the house-made Tunisian rice pudding."},
+    {"name": "Izalco", "origin": "Salvadoran", "status": "want", "city": "Chicago", "neighborhood": "Little Village", "address": "4377 W 26th St, Chicago, IL 60623", "lat": 41.8438247, "lng": -87.7339932},
+    {"name": "La Esquina del Sabor Catracho", "origin": "Honduran", "status": "want", "city": "Chicago", "neighborhood": "Belmont Cragin", "address": "2535 N Laramie Ave, Chicago, IL 60639", "lat": 41.9270551, "lng": -87.7559576},
+    {"name": "BryAnna's", "origin": "Guatemalan", "status": "want", "city": "Chicago", "neighborhood": "West Ridge", "address": "5695 N Lincoln Ave, Chicago, IL 60659", "lat": 41.9851206, "lng": -87.6979888, "website": "https://bryannasrestaurant.com/"},
+    {"name": "Garifuna Flava", "origin": "Belizean", "status": "want", "city": "Chicago", "neighborhood": "Chicago Lawn", "address": "2518 W 63rd St, Chicago, IL 60629", "lat": 41.7793517, "lng": -87.686939, "website": "https://garifunaflava.net/"},
+    {"name": "Palace Gate", "origin": "Ghanaian", "status": "want", "city": "Chicago", "neighborhood": "Uptown", "address": "4548 N Magnolia Ave, Chicago, IL 60640", "lat": 41.9649994, "lng": -87.6613641},
+    {"name": "Royal Africana Lounge", "origin": "Cameroonian", "status": "want", "city": "Chicago", "neighborhood": "Edgewater", "address": "5973 N Clark St, Chicago, IL 60660", "lat": 41.9904402, "lng": -87.6697339},
+    {"name": "Cafe Prague", "origin": "Czech", "status": "want", "city": "Chicago", "neighborhood": "Dunning", "address": "6710 W Belmont Ave, Chicago, IL 60634", "lat": 41.9383511, "lng": -87.7938811, "website": "https://www.cafepraguechicago.com/"},
+    {"name": "Westchester Inn", "origin": "Czech", "status": "want", "city": "Westchester", "neighborhood": "Westchester", "address": "3069 Wolf Rd, Westchester, IL 60154", "lat": 41.8349717, "lng": -87.8977831, "website": "https://westchesterinn.net/"},
+    {"name": "Mama's African Kitchen", "origin": "Congolese", "status": "want", "city": "Chicago", "neighborhood": "Rogers Park", "address": "6606 N Sheridan Rd, Chicago, IL 60626", "lat": 42.0028402, "lng": -87.6613034}
   ],
   "regions": [
     {"id": "kurdish", "name": "Kurdish", "aliases": ["Kurdistan"], "countries": ["Iraq", "Turkey", "Iran", "Syria"]},
