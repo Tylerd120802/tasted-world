@@ -915,7 +915,7 @@ function renderList() {
       <span class="lv-main">
         <span class="lv-name"><i class="gdot" style="background:${g.color};margin:0" title="${esc(g.name)}"></i>${esc(p.name)}${p.example ? ` <span class="chip ex">Example</span>` : ""}</span>
         <span class="lv-sub">${sub.map(esc).join(" · ")}</span>
-        ${ds.length ? `<span class="lv-had">Had: ${ds.map(esc).join(", ")}</span>` : ""}
+        ${ds.length ? `<span class="lv-had">${p.status === "eaten" ? "Had" : "Want to order"}: ${ds.map(esc).join(", ")}</span>` : ""}
       </span>
       <span class="lv-scores">${scoreHtml("Food", foodOf(p))}${scoreHtml("Value", valueOf(p))}</span>
     </button>`;
@@ -987,7 +987,7 @@ function placeCard(p, opts = {}) {
     <div class="nm"><i class="gdot" style="background:${g.color}" title="${esc(g.name)}"></i><button type="button" class="linkish" data-act="open-place" data-id="${esc(p.id)}">${esc(p.name)}</button>${p.example ? ` <span class="chip ex">Example</span>` : ""}</div>
     ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
     ${scoresHtml(p)}
-    ${dishesOf(p).length ? `<p class="had">Had: ${dishesOf(p).map(esc).join(", ")}</p>` : ""}
+    ${dishesOf(p).length ? `<p class="had">${p.status === "eaten" ? "Had" : "Want to order"}: ${dishesOf(p).map(esc).join(", ")}</p>` : ""}
     ${p.notes ? `<p class="notes">${esc(p.notes)}</p>` : ""}
     ${acts.length ? `<div class="acts">${acts.join("")}</div>` : ""}
   </article>`;

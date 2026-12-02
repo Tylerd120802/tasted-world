@@ -104,7 +104,8 @@
     {"name": "Westchester Inn", "origin": "Czech", "status": "want", "city": "Westchester", "neighborhood": "Westchester", "address": "3069 Wolf Rd, Westchester, IL 60154", "lat": 41.8349717, "lng": -87.8977831, "website": "https://westchesterinn.net/"},
     {"name": "Mama's African Kitchen", "origin": "Congolese", "status": "want", "city": "Chicago", "neighborhood": "Rogers Park", "address": "6606 N Sheridan Rd, Chicago, IL 60626", "lat": 42.0028402, "lng": -87.6613034},
     {"name": "Don Pablo's", "origin": "Chilean", "status": "want", "city": "Glenview", "neighborhood": "Glenview", "address": "1210 Waukegan Rd, Glenview, IL 60025", "lat": 42.0765333, "lng": -87.7987467, "website": "https://www.donpablosempanadas.com/"},
-    {"name": "Nando's", "origin": "South African", "status": "want", "city": "Chicago", "neighborhood": "West Loop", "address": "953 W Randolph St, Chicago, IL 60607", "lat": 41.8841155, "lng": -87.6517618, "website": "https://www.nandosperiperi.com/restaurants/chicago-west-loop"}
+    {"name": "Nando's", "origin": "South African", "status": "want", "city": "Chicago", "neighborhood": "West Loop", "address": "953 W Randolph St, Chicago, IL 60607", "lat": 41.8841155, "lng": -87.6517618, "website": "https://www.nandosperiperi.com/restaurants/chicago-west-loop"},
+    {"name": "Cadinho Bakery & Cafe", "origin": "Portuguese", "status": "want", "city": "Chicago", "neighborhood": "McKinley Park", "address": "3483 S Archer Ave, Chicago, IL 60608", "lat": 41.8305205, "lng": -87.6771129, "dishes": ["Pastel de nata"], "website": "https://cadinhobakery.com/"}
   ],
   "regions": [
     {"id": "kurdish", "name": "Kurdish", "aliases": ["Kurdistan"], "countries": ["Iraq", "Turkey", "Iran", "Syria"]},
