@@ -109,7 +109,8 @@
     {"name": "Garuda", "origin": "Indonesian", "status": "want", "city": "Chicago", "neighborhood": "Uptown", "address": "1046 1/2 W Argyle St, Chicago, IL 60640", "lat": 41.97335, "lng": -87.6567, "website": "https://www.garudachicago.com/"},
     {"name": "Rendang Republic", "origin": "Indonesian", "status": "want", "city": "Chicago", "neighborhood": "Lakeview", "address": "3355 N Clark St, Chicago, IL 60657", "lat": 41.9432706, "lng": -87.652997, "website": "https://www.rendangrepublic.com/"},
     {"name": "Mogadishu", "origin": "Somali", "status": "want", "city": "Chicago", "neighborhood": "River North", "address": "931 N Orleans St, Chicago, IL 60610", "lat": 41.8998396, "lng": -87.63707},
-    {"name": "Bulsho", "origin": "Somali", "status": "want", "city": "Chicago", "neighborhood": "River North", "address": "211 W Walton St, Chicago, IL 60610", "lat": 41.8995374, "lng": -87.6349126, "website": "https://bulshorestaurant.com/"}
+    {"name": "Bulsho", "origin": "Somali", "status": "want", "city": "Chicago", "neighborhood": "River North", "address": "211 W Walton St, Chicago, IL 60610", "lat": 41.8995374, "lng": -87.6349126, "website": "https://bulshorestaurant.com/"},
+    {"name": "Rinconcito Guayaco", "origin": "Ecuadorian", "status": "want", "city": "Chicago", "neighborhood": "Logan Square", "address": "3315 W Armitage Ave, Chicago, IL 60647", "lat": 41.9172749, "lng": -87.7106443, "website": "https://www.rinconcitoguayacollcil.com/"}
   ],
   "regions": [
     {"id": "kurdish", "name": "Kurdish", "aliases": ["Kurdistan"], "countries": ["Iraq", "Turkey", "Iran", "Syria"]},
